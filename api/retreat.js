@@ -21,7 +21,10 @@ const tierOf = (row) => TIERS[(row.data && row.data.tier)] ? row.data.tier : "he
 const sapOf = (row) => !!(row.data && (row.data.sap === true || row.data.sap === "yes"));
 // Family Prayer Covenant seeds (for those who cannot travel). The Prophetic Partnership seed includes the VIP experience.
 const SEEDS = { individual: { amt: 300, name: "Individual seed", who: "Your name is" }, family: { amt: 500, name: "Family seed", who: "Your family is" }, partner: { amt: 1000, name: "Prophetic Partnership seed", who: "Your family is", vip: true } };
-const seedOf = (row) => SEEDS[(row.data && row.data.cov_kind) || "family"] || SEEDS.family;
+// cov_kind may hold several seeds ticked together, e.g. "individual,partner"; the gift is their total.
+const seedKeys = (k) => { const L = String(k || "family").split(",").map((x) => x.trim()).filter((x) => SEEDS[x]); return L.length ? [...new Set(L)] : ["family"]; };
+const seedOf = (row) => { const L = seedKeys(row.data && row.data.cov_kind); const S = L.map((k) => SEEDS[k]);
+  return { keys: L, amt: S.reduce((t, x) => t + x.amt, 0), name: S.map((x) => x.name).join(" + "), who: L.some((k) => k !== "individual") ? "Your family is" : "Your name is", vip: S.some((x) => x.vip) }; };
 const VIP_MAIL = `<p><b>Your VIP Partnership experience</b> includes a live VIP prayer room from Jerusalem, your names prayed over personally by Apostle David at the Western Wall, a personal video blessing recorded in Israel, a gift from the land, an invitation to the partners’ thanksgiving gathering after the journey, and priority invitation to the next pilgrimage.</p>`;
 const feeOf = (row) => row.event === "family-covenant" ? seedOf(row).amt : (TIERS[tierOf(row)].priced ? TIERS[tierOf(row)].price : TIERS.heritage.price) + (sapOf(row) && SAP_PRICED ? SAP_ADD : 0);
 const offerOf = (row) => { const t = TIERS[tierOf(row)], got = t.priced ? t.name : "Heritage Journey", wish = [];
@@ -297,7 +300,7 @@ module.exports = async (req, res) => {
     const ref = EVENTS[ev].pre + "-" + crypto.randomBytes(4).toString("hex").slice(0, 5).toUpperCase();
     const token = crypto.randomBytes(18).toString("base64url");
     const D_KEYS = ["cov_kind", "tier", "sap", "gender", "dob", "city", "whatsapp", "occupation", "pastor", "passport_expiry", "visa_needed", "prior_israel", "airport", "emergency_name", "emergency_relation", "emergency_phone", "emergency_email", "medical", "dietary", "payment", "why", "praying", "growth", "hopes", "ambassador", "c_email", "c_whatsapp", "c_letters", "c_assess", "family", "address"];
-    const data = {}; D_KEYS.forEach((k) => { if (b[k] !== undefined && b[k] !== "") data[k] = typeof b[k] === "boolean" ? b[k] : clip(b[k], 1500); }); if (data.cov_kind && !SEEDS[data.cov_kind]) data.cov_kind = "family";
+    const data = {}; D_KEYS.forEach((k) => { if (b[k] !== undefined && b[k] !== "") data[k] = typeof b[k] === "boolean" ? b[k] : clip(b[k], 1500); }); if (data.cov_kind) data.cov_kind = seedKeys(data.cov_kind).join(",");
     if (data.c_letters === undefined) data.c_letters = true;
     const referred = clip(b.referred_by, 30).toUpperCase();
     const row = { ref, token, event: ev, status: "new", name, email, phone: clip(b.phone, 40), country: clip(b.country, 80), nationality: clip(b.nationality, 80), church: clip(b.church, 160),
