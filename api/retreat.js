@@ -19,7 +19,7 @@ const TIERS = { heritage: { name: "Heritage Journey", price: 2500, priced: true 
 const SAP_ADD = 0, SAP_PRICED = false;
 const tierOf = (row) => TIERS[(row.data && row.data.tier)] ? row.data.tier : "heritage";
 const sapOf = (row) => !!(row.data && (row.data.sap === true || row.data.sap === "yes"));
-const feeOf = (row) => (TIERS[tierOf(row)].priced ? TIERS[tierOf(row)].price : TIERS.heritage.price) + (sapOf(row) && SAP_PRICED ? SAP_ADD : 0);
+const feeOf = (row) => row.event === "family-covenant" ? (row.data && row.data.cov_kind === "individual" ? 300 : 500) : (TIERS[tierOf(row)].priced ? TIERS[tierOf(row)].price : TIERS.heritage.price) + (sapOf(row) && SAP_PRICED ? SAP_ADD : 0);
 const offerOf = (row) => { const t = TIERS[tierOf(row)], got = t.priced ? t.name : "Heritage Journey", wish = [];
   if (!t.priced) wish.push(t.name); if (sapOf(row)) wish.push("School of Apostles & Prophets Immersion");
   return got + (sapOf(row) && SAP_PRICED ? " + School of Apostles & Prophets Immersion" : "") + (wish.length ? " (interest registered: " + wish.join(", ") + ")" : ""); };
@@ -100,6 +100,16 @@ module.exports = async (req, res) => {
   const q = req.query || {}, a = q.a || (req.method === "GET" && q.event ? "list" : "");
   let b = req.body || {}; if (typeof b === "string") { try { b = JSON.parse(b); } catch (x) { b = {}; } }
   const admin = () => { const ak = e.RETREAT_ADMIN_KEY || e.CRON_SECRET; return ak && req.headers["x-admin-key"] === ak; };
+  // Who is signed in to /host: the owner (RETREAT_ADMIN_KEY) or a co-host with their own code (table deoretreat_hosts, role full or view)
+  const hashOf = (s) => crypto.createHash("sha256").update(String(s)).digest("hex");
+  const whoAmI = async () => {
+    if (admin()) return { role: "owner", name: "Owner" };
+    const k = String(req.headers["x-admin-key"] || ""); if (k.length < 16) return null;
+    const r = await D(`deoretreat_hosts?select=id,name,email,role,active&code_hash=eq.${hashOf(k)}&limit=1`); const j = r.ok ? await r.json() : [];
+    const h = j[0]; if (!h || !h.active) return null;
+    D(`deoretreat_hosts?id=eq.${h.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ last_seen: new Date().toISOString() }) }).catch(() => {});
+    return { role: h.role === "view" ? "view" : "full", name: h.name, id: h.id };
+  };
   const one = async (filter) => { const r = await D(`deoretreat_registrations?select=*&${filter}&limit=1`); const j = r.ok ? await r.json() : []; return j[0] || null; };
   const paysOf = async (ref) => { const r = await D(`deoretreat_payments?select=*&ref=eq.${encodeURIComponent(ref)}&order=paid_on.asc`); return r.ok ? await r.json() : []; };
   const patch = (ref, body) => D(`deoretreat_registrations?ref=eq.${encodeURIComponent(ref)}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify(body) });
@@ -109,6 +119,8 @@ module.exports = async (req, res) => {
     const r = await D("deoretreat_payments", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ ref: row.ref, paid_on, amount, method, txref, note: note || "" }) });
     if (!r.ok) return false;
     const P = planOf(row, await paysOf(row.ref)); await patch(row.ref, { status: P.balance <= 0 ? "paid" : "committed" });
+    if (row.event === "family-covenant") { await mail(e, row.email, "Your covenant gift, received with thanks", wrap(`<p>Dear ${first},</p><p>Thank you. We have received your Family Prayer Covenant gift of <b>${usd(amount)}</b> (${esc(row.ref)}).</p><p>${row.data && row.data.cov_kind === "individual" ? "Your name is" : "Your family is"} now on the covenant scroll, to be carried by name to Israel in April 2027 and prayed for at Mount Carmel, the Sea of Galilee, the Jordan, Gethsemane and the Western Wall.</p><p>With love and blessing,<br>Apostle David Adeoye Abodunrin</p>`));
+      await mail(e, e.RETREAT_NOTIFY || "deoking@gmail.com", `COVENANT GIFT RECEIVED: ${row.name} ${usd(amount)} (${row.ref})`, `<p>${esc(row.name)} · ${esc(row.email)} · ${esc(row.party || "")}</p><p>${usd(amount)} by ${esc(method)}</p>`); return true; }
         await mail(e, row.email, P.balance <= 0 ? "Fully committed: thank you" : "A step of commitment, received with thanks", wrap(`<p>Dear ${first},</p>
           <p>Thank you. We have received <b>${usd(amount)}</b> on ${new Date(paid_on + "T12:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. Every step you take is a step of faith towards what God is preparing in you.</p>
           <p>${P.balance <= 0 ? "Your journey is now fully committed. Thank you for your faithfulness." : `So far you have committed <b>${usd(P.paid)}</b> of ${usd(P.fee)}.${P.next ? ` Your next step is ${usd(P.next.amount)} by ${new Date(P.next.due + "T12:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long" })}.` : ""}`}</p>
@@ -129,7 +141,7 @@ module.exports = async (req, res) => {
       return res.json({ tiers: Object.keys(TIERS).map((k) => ({ key: k, name: TIERS[k].name, priced: TIERS[k].priced, price: TIERS[k].priced ? TIERS[k].price : null, cap: TIERS[k].cap || null, interest: taken(k), left: TIERS[k].cap ? Math.max(0, TIERS[k].cap - taken(k)) : null })), sap: { priced: SAP_PRICED, price: SAP_PRICED ? SAP_ADD : null, interest: live.filter((x) => x.data && (x.data.sap === true || x.data.sap === "yes")).length } });
     }
     // ---------------- planners only: the Israel cost figures for Plan the costs ----------------
-    if (a === "costs") { if (!admin()) return res.status(401).json({ error: "Not allowed" }); res.setHeader("Cache-Control", "private, no-store");
+    if (a === "costs") { const who = await whoAmI(); if (!who || who.role === "view") return res.status(401).json({ error: "Not allowed" }); res.setHeader("Cache-Control", "private, no-store");
       return res.json({ defaults: { currency: "USD", guests: 16, staff: 2, perRoom: 2, n1: 3, n2: 3, n3: 2, n4: 0, room: 280, coach: 5500, guide: 2200, honor: 3000, meals: 45, acts: 140, flights: 0, cont: 10, markup: 0, deposit: 500, inst: 4 } }); }
     // ---------------- the journey plan (itinerary and formation programme): public; no costs in it ----------------
     if (a === "journey") { res.setHeader("Cache-Control", "public, max-age=300"); return res.json({ journey: JOURNEY }); }
@@ -146,15 +158,16 @@ module.exports = async (req, res) => {
       const row = await one(`token=eq.${encodeURIComponent(t)}`); if (!row) return res.status(404).json({ error: "Not found" });
       if (q.pay === "checkout" && req.method === "POST") {
         if (!STRIPE) return res.status(503).json({ error: "Card payments are not switched on yet." });
-        if (!row.accepted_at) return res.status(400).json({ error: "Card payments open once your place is accepted." });
+        if (!row.accepted_at && row.event !== "family-covenant") return res.status(400).json({ error: "Card payments open once your place is accepted." });
+        const cov = row.event === "family-covenant";
         const P = planOf(row, await paysOf(row.ref)); if (P.balance <= 0) return res.status(400).json({ error: "Your journey is fully committed." });
         const want = Number(b.amount); const amount = Math.round(Math.min(P.balance, want > 0 ? want : (P.next ? P.next.amount : P.balance)) * 100) / 100;
         if (!(amount >= 1)) return res.status(400).json({ error: "Check the amount" });
         const portal = portalOf(row.token);
         const sess = await stripe("checkout/sessions", { mode: "payment", "line_items[0][quantity]": "1", "line_items[0][price_data][currency]": "usd", "line_items[0][price_data][unit_amount]": String(Math.round(amount * 100)),
-          "line_items[0][price_data][product_data][name]": "Kairos Israel Formation Journey 2027 · " + offerOf(row).split(" (")[0], "line_items[0][price_data][product_data][description]": "Pilgrim " + row.ref + " · a step of commitment",
+          "line_items[0][price_data][product_data][name]": cov ? "Family Prayer Covenant · Israel 2027 · " + (row.data && row.data.cov_kind === "individual" ? "Individual" : "Family") : "Kairos Israel Formation Journey 2027 · " + offerOf(row).split(" (")[0], "line_items[0][price_data][product_data][description]": cov ? "Covenant " + row.ref + " · carried by name to Israel in prayer" : "Pilgrim " + row.ref + " · a step of commitment",
           customer_email: row.email, client_reference_id: row.ref, "metadata[ref]": row.ref, "metadata[token]": row.token, "payment_intent_data[description]": "Kairos Israel 2027 · " + row.ref, "payment_intent_data[statement_descriptor_suffix]": "ISRAEL 2027",
-          success_url: `${SITE}/?paid={CHECKOUT_SESSION_ID}#/kairos/pilgrim/${row.token}`, cancel_url: portal });
+          success_url: cov ? `${SITE}/?paid={CHECKOUT_SESSION_ID}#/kairos/family/thanks/${row.token}` : `${SITE}/?paid={CHECKOUT_SESSION_ID}#/kairos/pilgrim/${row.token}`, cancel_url: cov ? `${SITE}/#/kairos/family` : portal });
         return res.json({ url: sess.url });
       }
       if (q.pay === "confirm") {
@@ -208,8 +221,24 @@ module.exports = async (req, res) => {
       return res.json({ ok: true, today, due: due.length, sent });
     }
     // ---------------- host actions ----------------
+    // ---------------- co-hosts: the owner adds people with their own codes ----------------
+    if (a === "whoami") { const who = await whoAmI(); return who ? res.json(who) : res.status(401).json({ error: "Wrong key" }); }
+    if (a === "team") {
+      if (!admin()) return res.status(403).json({ error: "Only the owner can manage co-hosts." });
+      if (req.method === "GET") { const r = await D("deoretreat_hosts?select=id,at,name,email,role,active,last_seen&order=at.asc"); if (!r.ok) return res.status(503).json({ error: "The co-host table isn't set up yet." }); return res.json({ team: await r.json() }); }
+      if (b.remove) { const r = await D(`deoretreat_hosts?id=eq.${Number(b.remove)}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ active: false }) }); return r.ok ? res.json({ ok: true }) : res.status(502).json({ error: "Couldn't remove" }); }
+      const name = clip(b.name, 80), email = clip(b.email, 160).toLowerCase(), role = b.role === "view" ? "view" : "full";
+      if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: "Name and a valid email, please" });
+      const code = "KH-" + crypto.randomBytes(12).toString("base64url");
+      const r = await D("deoretreat_hosts", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ name, email, role, code_hash: hashOf(code), active: true }) });
+      if (!r.ok) return res.status(503).json({ error: "The co-host table isn't set up yet." });
+      if (b.send !== false) await mail(e, email, "Your co-host access · Kairos Israel 2027", wrap(`<p>Dear ${esc(name.split(" ")[0])},</p><p>Apostle David Adeoye Abodunrin has invited you to help host <b>A Summons to Divine Encounter</b> (Israel, 4–11 April 2027)${role === "view" ? ", with view-only access" : ""}.</p>
+        <p>Open <a href="${SITE}/host">${SITE.replace("https://", "")}/host</a> and sign in with your personal code:</p><p style="font-size:18px;font-family:monospace;background:#F3EFE3;padding:10px 14px;border-radius:8px">${code}</p><p>Please keep this code to yourself. It is yours alone and can be switched off at any time.</p>`));
+      return res.json({ ok: true, code });
+    }
     if (["list", "accept", "pay", "status", "letters", "approve"].includes(a)) {
-      if (!admin()) return res.status(401).json({ error: "Wrong key" });
+      const who = await whoAmI(); if (!who) return res.status(401).json({ error: "Wrong key" });
+      if (who.role === "view" && a !== "list" && a !== "letters") return res.status(403).json({ error: "Your access is view-only." });
       if (a === "list") {
         const ev = EVENTS[q.event] ? q.event : "divine-encounter";
         const rows = await (await D(`deoretreat_registrations?select=*&event=eq.${ev}&order=at.desc&limit=1000`)).json();
@@ -263,7 +292,7 @@ module.exports = async (req, res) => {
     if (dup) { if (dup.token) await mail(e, email, "Your pilgrim portal link", wrap(`<p>Dear ${esc(String(dup.name).split(" ")[0])},</p><p>You are already registered (${esc(dup.ref)}). Here is your private portal link:</p><p><a href="${portalOf(dup.token)}">Open my pilgrim portal</a></p>`)); return res.json({ ok: true, ref: dup.ref, already: true }); }
     const ref = EVENTS[ev].pre + "-" + crypto.randomBytes(4).toString("hex").slice(0, 5).toUpperCase();
     const token = crypto.randomBytes(18).toString("base64url");
-    const D_KEYS = ["tier", "sap", "gender", "dob", "city", "whatsapp", "occupation", "pastor", "passport_expiry", "visa_needed", "prior_israel", "airport", "emergency_name", "emergency_relation", "emergency_phone", "emergency_email", "medical", "dietary", "payment", "why", "praying", "growth", "hopes", "ambassador", "c_email", "c_whatsapp", "c_letters", "c_assess", "family", "address"];
+    const D_KEYS = ["cov_kind", "tier", "sap", "gender", "dob", "city", "whatsapp", "occupation", "pastor", "passport_expiry", "visa_needed", "prior_israel", "airport", "emergency_name", "emergency_relation", "emergency_phone", "emergency_email", "medical", "dietary", "payment", "why", "praying", "growth", "hopes", "ambassador", "c_email", "c_whatsapp", "c_letters", "c_assess", "family", "address"];
     const data = {}; D_KEYS.forEach((k) => { if (b[k] !== undefined && b[k] !== "") data[k] = typeof b[k] === "boolean" ? b[k] : clip(b[k], 1500); });
     if (data.c_letters === undefined) data.c_letters = true;
     const referred = clip(b.referred_by, 30).toUpperCase();
