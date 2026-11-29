@@ -19,10 +19,6 @@
     {
       "path": "/api/remind?what=f50",
       "schedule": "0 8 * * 4"
-    },
-    {
-      "path": "/api/retreat?a=cron",
-      "schedule": "0 7 * * *"
     }
   ],
   "functions": {
