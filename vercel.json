@@ -182,6 +182,16 @@
       ],
       "destination": "https://www.deocoach.com/:path",
       "permanent": true
+    },
+    {
+      "source": "/future-of-trade",
+      "destination": "/#trade",
+      "permanent": false
+    },
+    {
+      "source": "/trade",
+      "destination": "/#trade",
+      "permanent": false
     }
   ]
 }
