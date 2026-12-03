@@ -252,6 +252,46 @@
       "source": "/city-minds",
       "destination": "/#minds",
       "permanent": false
+    },
+    {
+      "source": "/bodies",
+      "destination": "/#bodies",
+      "permanent": false
+    },
+    {
+      "source": "/brand-funnel",
+      "destination": "/#funnel",
+      "permanent": false
+    },
+    {
+      "source": "/income",
+      "destination": "/#income",
+      "permanent": false
+    },
+    {
+      "source": "/scenarios",
+      "destination": "/#scenarios",
+      "permanent": false
+    },
+    {
+      "source": "/power-moves",
+      "destination": "/#power",
+      "permanent": false
+    },
+    {
+      "source": "/backcast",
+      "destination": "/#backcast",
+      "permanent": false
+    },
+    {
+      "source": "/capabilities",
+      "destination": "/#caplib",
+      "permanent": false
+    },
+    {
+      "source": "/x-ray",
+      "destination": "/#start",
+      "permanent": false
     }
   ]
 }
