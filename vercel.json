@@ -192,6 +192,66 @@
       "source": "/trade",
       "destination": "/#trade",
       "permanent": false
+    },
+    {
+      "source": "/briefing",
+      "destination": "/#briefing",
+      "permanent": false
+    },
+    {
+      "source": "/atlas",
+      "destination": "/#atlas",
+      "permanent": false
+    },
+    {
+      "source": "/opportunities",
+      "destination": "/#opps",
+      "permanent": false
+    },
+    {
+      "source": "/your-year",
+      "destination": "/#dvyear",
+      "permanent": false
+    },
+    {
+      "source": "/pricing",
+      "destination": "/#dvprice",
+      "permanent": false
+    },
+    {
+      "source": "/niches",
+      "destination": "/#niches",
+      "permanent": false
+    },
+    {
+      "source": "/industry",
+      "destination": "/#industry",
+      "permanent": false
+    },
+    {
+      "source": "/events",
+      "destination": "/#events",
+      "permanent": false
+    },
+    {
+      "source": "/start",
+      "destination": "/#start",
+      "permanent": false
+    },
+    {
+      "source": "/growth-plan",
+      "destination": "/#stuck",
+      "permanent": false
+    },
+    {
+      "source": "/pipeline",
+      "destination": "/#bizdev",
+      "permanent": false
+    },
+    {
+      "source": "/city-minds",
+      "destination": "/#minds",
+      "permanent": false
     }
   ]
 }
