@@ -46,12 +46,12 @@
     },
     {
       "source": "/value",
-      "destination": "/#value",
+      "destination": "/?from=2027#value",
       "permanent": false
     },
     {
       "source": "/founding100",
-      "destination": "/#founding50",
+      "destination": "/?from=2027#founding50",
       "permanent": false
     },
     {
@@ -91,7 +91,7 @@
     },
     {
       "source": "/list-yourself",
-      "destination": "/#listme",
+      "destination": "/?from=2027#listme",
       "permanent": false
     },
     {
@@ -102,6 +102,11 @@
     {
       "source": "/signon",
       "destination": "/#join",
+      "permanent": false
+    },
+    {
+      "source": "/register",
+      "destination": "/?from=2027#join",
       "permanent": false
     },
     {
@@ -131,7 +136,7 @@
     },
     {
       "source": "/free",
-      "destination": "/#free",
+      "destination": "/?from=2027#free",
       "permanent": false
     },
     {
@@ -185,102 +190,102 @@
     },
     {
       "source": "/future-of-trade",
-      "destination": "/#trade",
+      "destination": "/?from=2027#trade",
       "permanent": false
     },
     {
       "source": "/trade",
-      "destination": "/#trade",
+      "destination": "/?from=2027#trade",
       "permanent": false
     },
     {
       "source": "/briefing",
-      "destination": "/#briefing",
+      "destination": "/?from=2027#briefing",
       "permanent": false
     },
     {
       "source": "/atlas",
-      "destination": "/#atlas",
+      "destination": "/?from=2027#atlas",
       "permanent": false
     },
     {
       "source": "/opportunities",
-      "destination": "/#opps",
+      "destination": "/?from=2027#opps",
       "permanent": false
     },
     {
       "source": "/your-year",
-      "destination": "/#dvyear",
+      "destination": "/?from=2027#dvyear",
       "permanent": false
     },
     {
       "source": "/pricing",
-      "destination": "/#dvprice",
+      "destination": "/?from=2027#dvprice",
       "permanent": false
     },
     {
       "source": "/niches",
-      "destination": "/#niches",
+      "destination": "/?from=2027#niches",
       "permanent": false
     },
     {
       "source": "/industry",
-      "destination": "/#industry",
+      "destination": "/?from=2027#industry",
       "permanent": false
     },
     {
       "source": "/events",
-      "destination": "/#events",
+      "destination": "/?from=2027#events",
       "permanent": false
     },
     {
       "source": "/start",
-      "destination": "/#start",
+      "destination": "/?from=2027#start",
       "permanent": false
     },
     {
       "source": "/growth-plan",
-      "destination": "/#stuck",
+      "destination": "/?from=2027#stuck",
       "permanent": false
     },
     {
       "source": "/pipeline",
-      "destination": "/#bizdev",
+      "destination": "/?from=2027#bizdev",
       "permanent": false
     },
     {
       "source": "/city-minds",
-      "destination": "/#minds",
+      "destination": "/?from=2027#minds",
       "permanent": false
     },
     {
       "source": "/bodies",
-      "destination": "/#bodies",
+      "destination": "/?from=2027#bodies",
       "permanent": false
     },
     {
       "source": "/brand-funnel",
-      "destination": "/#funnel",
+      "destination": "/?from=2027#funnel",
       "permanent": false
     },
     {
       "source": "/income",
-      "destination": "/#income",
+      "destination": "/?from=2027#income",
       "permanent": false
     },
     {
       "source": "/scenarios",
-      "destination": "/#scenarios",
+      "destination": "/?from=2027#scenarios",
       "permanent": false
     },
     {
       "source": "/power-moves",
-      "destination": "/#power",
+      "destination": "/?from=2027#power",
       "permanent": false
     },
     {
       "source": "/backcast",
-      "destination": "/#backcast",
+      "destination": "/?from=2027#backcast",
       "permanent": false
     },
     {
@@ -290,7 +295,7 @@
     },
     {
       "source": "/x-ray",
-      "destination": "/#start",
+      "destination": "/?from=2027#start",
       "permanent": false
     }
   ]
