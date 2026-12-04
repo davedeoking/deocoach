@@ -145,47 +145,47 @@
       "permanent": false
     },
     {
-      "source": "/:path((?!sw\\.js$).*)",
+      "source": "/((?!sw\\.js$).*)",
       "has": [
         {
           "type": "host",
           "value": "www.deocoach.org"
         }
       ],
-      "destination": "https://www.deocoach.com/:path",
+      "destination": "https://www.deocoach.com/$1",
       "permanent": true
     },
     {
-      "source": "/:path((?!sw\\.js$).*)",
+      "source": "/((?!sw\\.js$).*)",
       "has": [
         {
           "type": "host",
           "value": "deocoach.org"
         }
       ],
-      "destination": "https://www.deocoach.com/:path",
+      "destination": "https://www.deocoach.com/$1",
       "permanent": true
     },
     {
-      "source": "/:path((?!sw\\.js$).*)",
+      "source": "/((?!sw\\.js$).*)",
       "has": [
         {
           "type": "host",
           "value": "www.deocoach.app"
         }
       ],
-      "destination": "https://www.deocoach.com/:path",
+      "destination": "https://www.deocoach.com/$1",
       "permanent": true
     },
     {
-      "source": "/:path((?!sw\\.js$).*)",
+      "source": "/((?!sw\\.js$).*)",
       "has": [
         {
           "type": "host",
           "value": "deocoach.app"
         }
       ],
-      "destination": "https://www.deocoach.com/:path",
+      "destination": "https://www.deocoach.com/$1",
       "permanent": true
     },
     {
