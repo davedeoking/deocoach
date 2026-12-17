@@ -5,7 +5,7 @@
 const { mail, esc, wrap } = require("../lib/mail");
 const { PLANS, ACW } = require("../lib/plans");
 const clip = (s, n) => String(s || "").trim().slice(0, n);
-const KINDS = ["acw", "exec", "member", "bank"];
+const KINDS = ["acw", "exec", "member", "bank", "speak"];
 const PROS_OK = ["coach", "trainer", "facilitator", "mentor", "speaker", "consultant"];
 const SEG = { nation: "Nation or government", board: "Board or executive team", leader: "Leader or founder", coach: "Coach, trainer or advisor", consultant: "Consultant or consulting firm", consulting: "Client seeking consulting services", org: "Organisation" };
 module.exports = async (req, res) => {
@@ -49,11 +49,13 @@ module.exports = async (req, res) => {
         <p>If you'd like to talk sooner, choose a time for a discovery call here: <a href="${esc(book)}">${esc(book)}</a>.</p><p>Before we speak, it helps to note the one decision or shift that matters most to you right now, and the future you are working towards.</p>`],
       member: [`Your place for ${planName} is reserved`, `<p>Dear ${first},</p><p>Your place for <b>${esc(planName)}</b> is reserved. Founding Member pricing opens shortly, and you'll be the first to hear, with the founding price locked in for as long as you stay a member.</p>
         <p>Until then, everything free on DeoCoach is yours to use: <a href="https://www.deocoach.com">deocoach.com</a>.</p>`],
+      speak: ["Thank you — your speaking enquiry has reached David", `<p>Dear ${first},</p><p>Thank you for inviting David Adeoye Abodunrin to speak${row.org ? " with " + esc(row.org) : ""}. Your enquiry has reached his office and you will hear back within two working days.</p>
+        <p>In the meantime, his talks, bios, headshots and host introduction are at <a href="https://www.deocoach.com/speaking">deocoach.com/speaking</a>.</p>`],
       bank: ["We've received your payment notice", `<p>Dear ${first},</p><p>Thank you. We've received your bank-transfer notice for <b>${esc(planName)}</b>${row.amount ? ` (${row.currency === "USD" ? "$" : "₦"}${row.amount.toLocaleString("en-GB")})` : ""}${row.ref ? `, reference <b>${esc(row.ref)}</b>` : ""}.</p>
         <p>As soon as the payment is confirmed (usually within one working day) your membership is switched on and you'll get a confirmation email.</p>`],
     }[kind];
     await mail(e, email, msg[0], wrap(msg[1]));
-    if (e.DIGEST_REPLY_TO) await mail(e, e.DIGEST_REPLY_TO, `${{ acw: "ACW registration", exec: "COACHING / CONSULTING ENQUIRY", member: "Membership reservation", bank: "BANK TRANSFER to confirm" }[kind]}: ${name}${row.org ? " · " + row.org : ""}`,
+    if (e.DIGEST_REPLY_TO) await mail(e, e.DIGEST_REPLY_TO, `${{ acw: "ACW registration", exec: "COACHING / CONSULTING ENQUIRY", member: "Membership reservation", bank: "BANK TRANSFER to confirm", speak: "SPEAKING ENQUIRY" }[kind]}: ${name}${row.org ? " · " + row.org : ""}`,
       `<div style="font-family:Arial,sans-serif;line-height:1.5"><p><b>${esc(name)}</b> · <a href="mailto:${esc(email)}">${esc(email)}</a>${row.phone ? " · " + esc(row.phone) : ""}</p>
       ${row.org || row.role ? `<p>${esc(row.role || "")}${row.role && row.org ? ", " : ""}${esc(row.org || "")}</p>` : ""}${row.segment ? `<p><b>Who:</b> ${esc(SEG[row.segment])}</p>` : ""}
       ${plan ? `<p><b>Plan:</b> ${esc(planName)} ${row.cycle ? "(" + row.cycle + "ly)" : ""} ${row.amount ? (row.currency === "USD" ? "$" : "₦") + row.amount : ""} ${row.ref ? "· ref " + esc(row.ref) : ""}</p>` : ""}

@@ -40,6 +40,46 @@
   },
   "redirects": [
     {
+      "source": "/list-speaker",
+      "destination": "/#listspeaker",
+      "permanent": false
+    },
+    {
+      "source": "/stage-desk",
+      "destination": "/#stage",
+      "permanent": false
+    },
+    {
+      "source": "/stage",
+      "destination": "/#stage",
+      "permanent": false
+    },
+    {
+      "source": "/book-david",
+      "destination": "/#speaking",
+      "permanent": false
+    },
+    {
+      "source": "/speaker",
+      "destination": "/#speaking",
+      "permanent": false
+    },
+    {
+      "source": "/speaking",
+      "destination": "/#speaking",
+      "permanent": false
+    },
+    {
+      "source": "/find-a-speaker",
+      "destination": "/#speakers",
+      "permanent": false
+    },
+    {
+      "source": "/speakers",
+      "destination": "/#speakers",
+      "permanent": false
+    },
+    {
       "source": "/footfall",
       "destination": "/footfall.html",
       "permanent": false
