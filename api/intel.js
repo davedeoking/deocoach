@@ -4,10 +4,13 @@
 //  · Coaches confirm, correct, rate and add events (crowd learning); scores rise and fall; weak items are hidden.
 //  · GET returns what the engine has learned for a city (or the latest across Africa) plus engine status.
 // Needs SUPABASE_URL, SUPABASE_SERVICE_KEY (tables in SETUP.md) and ANTHROPIC_API_KEY. CRON_SECRET protects the harvester.
-const CITIES = [["lagos","Lagos","Nigeria"],["abuja","Abuja","Nigeria"],["nairobi","Nairobi","Kenya"],["jhb","Johannesburg","South Africa"],["accra","Accra","Ghana"],["cpt","Cape Town","South Africa"],["kigali","Kigali","Rwanda"],["cairo","Cairo","Egypt"],["casa","Casablanca","Morocco"],["abidjan","Abidjan","Côte d'Ivoire"],["addis","Addis Ababa","Ethiopia"],["dakar","Dakar","Senegal"],["kampala","Kampala","Uganda"],["dar","Dar es Salaam","Tanzania"],["ph","Port Harcourt","Nigeria"],["mombasa","Mombasa","Kenya"],["durban","Durban","South Africa"],["lusaka","Lusaka","Zambia"],["harare","Harare","Zimbabwe"],["kumasi","Kumasi","Ghana"],["ibadan","Ibadan","Nigeria"],["kano","Kano","Nigeria"],["tunis","Tunis","Tunisia"],["douala","Douala","Cameroon"],["kinshasa","Kinshasa","DR Congo"],["luanda","Luanda","Angola"],["gaborone","Gaborone","Botswana"],["windhoek","Windhoek","Namibia"],["maputo","Maputo","Mozambique"],["freetown","Freetown","Sierra Leone"],
-  ["london","London","United Kingdom"],["nyc","New York","United States"],["dubai","Dubai","United Arab Emirates"],["toronto","Toronto","Canada"],["riyadh","Riyadh","Saudi Arabia"],["singapore","Singapore","Singapore"],["mumbai","Mumbai","India"],["paris","Paris","France"],["houston","Houston","United States"],["atlanta","Atlanta","United States"],["manchester","Manchester","United Kingdom"],["dublin","Dublin","Ireland"],["amsterdam","Amsterdam","Netherlands"],["berlin","Berlin","Germany"],["doha","Doha","Qatar"],["bengaluru","Bengaluru","India"],["sydney","Sydney","Australia"],["saopaulo","São Paulo","Brazil"]];
+const { CITIES } = require("../lib/cities");
 // Professions DeoCoach serves; harvested items carry "pro:<k>" tags in niches so each profession sees its own calls.
 const PROK = ["coach","trainer","facilitator","mentor","speaker","consultant"];
+// Speaking sweep order: David's home markets first, then every other city.
+const SPK_FIRST = ["london","lagos","manchester","abuja","nairobi","accra","jhb","dubai","nyc","toronto","kigali","cpt","ph","atlanta","houston","dublin"];
+const SPK_ORDER = SPK_FIRST.concat(CITIES.map((c) => c[0]).filter((i) => !SPK_FIRST.includes(i)));
+const SPK_THEMES = "leadership, the future and foresight, AI and technology, digital transformation, negotiation, cybersecurity, fintech and money, careers and the future of work, HR, entrepreneurship and SMEs, women in leadership, youth, faith and ministry, wellbeing";
 const CHECK = [["pmi27","PMI Global Summit Series Africa 2027"],["ciod27","CIoD Nigeria Annual Directors Conference 2027"],["cipm27","CIPM Nigeria International Conference and Exhibition 2027"],["nes27","Nigerian Economic Summit 2027"],["wimbiz27","WIMBIZ Annual Conference 2027"],["aun27","African Union Summit February 2027"],["wef27","World Economic Forum on Africa 2027"],["ahe27","Africa Health ExCon 2027"],["lfw27","Lagos Fashion Week 2027"],["atf27","Africa Tech Festival 2027"],["cict27","Cairo ICT 2027"],["hgc26","RCCG Holy Ghost Congress December 2026"],["ican","ICAN Annual Accountants Conference 2027"],["nba","Nigerian Bar Association Annual General Conference 2027"],["ipmsa","IPM South Africa Annual Convention 2027"],["bmf","Black Management Forum annual conference 2027"],["ihrm","IHRM Kenya Annual National HR Congress 2027"],["aew","African Energy Week 2027"],["agrf","Africa Food Systems Forum 2027"],["dli","Deep Learning Indaba 2027"],["sibos","Sibos 2027"],["imfwb","IMF World Bank Spring Meetings 2027"],["adipec","ADIPEC 2027"],["ceraweek","CERAWeek 2027"],["pdac","PDAC Convention 2027"],["mwc","MWC Barcelona 2027"],["gitexg","GITEX Global 2027"],["wha","World Health Assembly 2027"],["unga","UN General Assembly high-level week 2027"],["afdbam","AfDB Annual Meetings 2027"],["cannes","Cannes Lions 2027"],["iba","IBA Annual Conference 2027"],["mipim","MIPIM 2027"],["itb","ITB Berlin 2027"],["wtm","WTM London 2027"],["travind","Africa's Travel Indaba 2027"],["cop","COP32 climate conference 2027"],["iataagm","IATA AGM 2027"]];
 const INDS = [["fin","Banking & financial services"],["ins","Insurance & pensions"],["energy","Oil, gas & power"],["mining","Mining & metals"],["tech","Telecoms & technology"],["fmcg","FMCG & manufacturing"],["health","Health & pharma"],["pub","Government & public sector"],["dev","Development, DFIs & NGOs"],["edu","Education & universities"],["agri","Agriculture & food"],["creative","Creative, media & entertainment"],["legal","Legal & professional services"],["faith","Faith & ministry"],["realestate","Real estate & construction"],["logistics","Transport, logistics & aviation"],["tourism","Hospitality & tourism"],["retail","Retail & e-commerce"]];
 const NICHES = ["career","global","mgr","exec","sales","money","sme","faith","youth","ai","gov","family","women","coach","well","green","creative"];
@@ -32,8 +35,8 @@ module.exports = async (req, res) => {
   const getState = async () => { const r = await db("deocoach_intel_state?k=eq.engine&select=v"); const j = await r.json(); return (j[0] && j[0].v) || { i: 0, c: 0, runs: 0 }; };
   const setState = (v) => db("deocoach_intel_state", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ k: "engine", v }) });
   async function learn(item) { // upsert with reinforcement: every re-sighting raises seen and score
-    const r = await db(`deocoach_intel?key=eq.${encodeURIComponent(item.key)}&select=id,seen,score`); const ex = (await r.json())[0];
-    if (ex) return db(`deocoach_intel?id=eq.${ex.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ seen: ex.seen + 1, score: ex.score + (item.confidence === "confirmed" ? 2 : 1), last_seen: new Date().toISOString(), url: item.url || undefined, end_date: item.end_date, confidence: item.confidence }) });
+    const r = await db(`deocoach_intel?key=eq.${encodeURIComponent(item.key)}&select=id,seen,score,niches`); const ex = (await r.json())[0];
+    if (ex) return db(`deocoach_intel?id=eq.${ex.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ niches: item.niches && item.niches.length ? Array.from(new Set([...(ex.niches || []), ...item.niches])).slice(0, 16) : undefined, seen: ex.seen + 1, score: ex.score + (item.confidence === "confirmed" ? 2 : 1), last_seen: new Date().toISOString(), url: item.url || undefined, end_date: item.end_date, confidence: item.confidence }) });
     return db("deocoach_intel", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(item) });
   }
   // ---------- HARVEST (cron) ----------
@@ -41,9 +44,20 @@ module.exports = async (req, res) => {
     const secret = process.env.CRON_SECRET; const auth = req.headers.authorization || "";
     if (secret && auth !== `Bearer ${secret}`) return res.status(401).end();
     if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: "AI not configured" });
-    const st = await getState(); st.runs = (st.runs || 0) + 1; let learned = 0, task = "";
+    const st = await getState(); const speak = req.query.task === "speak"; if (!speak) st.runs = (st.runs || 0) + 1; let learned = 0, task = "";
     try {
-      if (st.runs % 3 === 0) { // harvest an industry, Africa + worldwide
+      if (speak) { // speaking sweep: calls for speakers, keynote slots, TEDx, podcasts, one city at a time (own cron, every 3h)
+        const cid = SPK_ORDER[(st.s || 0) % SPK_ORDER.length]; st.s = (st.s || 0) + 1; const [, cn, cc] = CITIES.find((c) => c[0] === cid); task = "speaking " + cn;
+        const out = await claude(`Today is ${today}. Use web search to find real speaking opportunities in or near ${cn}, ${cc} in the next 12 months: open calls for speakers, papers or proposals; speaker applications and nominations; conferences, summits and festivals announcing keynote speakers, panels or moderators; TEDx events taking speaker nominations; corporate, government, church and ministry, and university events that book external speakers; and podcasts, radio or TV shows inviting guests. Topics: ${SPK_THEMES}. Include only items stated on a web page; never invent; prefer the organiser's or call's own page; at most 10. Give the application or call-for-speakers deadline when one is stated.
+Reply with ONLY a JSON array: [{"name":"","start":"YYYY-MM-DD","end":"YYYY-MM-DD","deadline":"YYYY-MM-DD or empty","how":"cfp|apply|nominate|invite|podcast","venue":"","url":"","audience":"who attends","topics":"short list of themes","niches":["one or more of: ${NICHES.join(", ")}"],"industries":["one or more of: ${INDS.map((i) => i[0]).join(", ")}"],"magnitude":1-10,"confidence":"confirmed|announced"}]. For a podcast or show with no event date, use today's date as start. magnitude = how influential the audience is.`);
+        for (const e of Array.isArray(out) ? out : []) {
+          if (!e || !e.name) continue; const pod = e.how === "podcast"; let start = /^\d{4}-\d{2}-\d{2}$/.test(String(e.start || "")) ? e.start : pod ? today : "";
+          if (!start) continue; let end = /^\d{4}-\d{2}-\d{2}$/.test(String(e.end || "")) ? e.end : start; if (pod && end <= today) end = new Date(Date.now() + 180 * 864e5).toISOString().slice(0, 10);
+          const dl = /^\d{4}-\d{2}-\d{2}$/.test(String(e.deadline || "")) ? e.deadline : ""; if (end < today || (dl && dl < today)) continue;
+          const how = ["cfp", "apply", "nominate", "invite", "podcast"].includes(e.how) ? e.how : "invite";
+          await learn({ key: keyOf(e.name, start, cid), kind: "speak", city: cid, name: clean(e.name, 140), start_date: start, end_date: end, venue: clean(e.venue, 140), url: /^https?:\/\//.test(e.url || "") ? clean(e.url, 400) : "", audience: clean([e.audience, e.topics ? "Topics: " + e.topics : ""].filter(Boolean).join(" · "), 200), niches: (Array.isArray(e.niches) ? e.niches : []).filter((x) => NICHES.includes(x)).slice(0, 5).concat(["pro:speaker", "how:" + how], dl ? ["dl:" + dl] : []), industries: (Array.isArray(e.industries) ? e.industries : []).filter((x) => INDS.some((i) => i[0] === x)).slice(0, 4), mag: Math.max(1, Math.min(10, Math.round(+e.magnitude || 5))), confidence: e.confidence === "confirmed" ? "confirmed" : "announced" }); learned++;
+        }
+      } else if (st.runs % 3 === 0) { // harvest an industry, Africa + worldwide
         const [iid, iname] = INDS[(st.d || 0) % INDS.length]; st.d = (st.d || 0) + 1; task = "industry " + iname;
         const ids = CITIES.map((c) => c[0] + "=" + c[1]).join(", ");
         const out = await claude(`Today is ${today}. Use web search to find the most important upcoming events in the next 12 months where the power brokers of the ${iname} industry gather — in Africa and worldwide (summits, conferences, expos, annual meetings, industry weeks). Include only events with dates stated on a web page; never invent; prefer the organiser's page; at most 10; include at least 4 in Africa if they exist.
@@ -72,16 +86,20 @@ Reply with ONLY a JSON array: [{"name":"","start":"YYYY-MM-DD","end":"YYYY-MM-DD
     } catch (err) { st.err = String(err.message || err).slice(0, 80); }
     // forget: hide items that have ended
     await db(`deocoach_intel?end_date=lt.${today}&status=eq.active`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ status: "past" }) });
-    st.last = new Date().toISOString(); st.task = task; st.learned = (st.learned || 0) + learned; await setState(st);
+    if (speak) st.spk = { last: new Date().toISOString(), task, learned: ((st.spk && st.spk.learned) || 0) + learned };
+    else { st.last = new Date().toISOString(); st.task = task; st.learned = (st.learned || 0) + learned; } await setState(st);
     return res.status(200).json({ ok: true, task, learned });
   }
   // ---------- READ ----------
   if (req.method === "GET") {
     const city = String(req.query.city || "").replace(/[^a-z]/g, "").slice(0, 20);
     const ind = String(req.query.ind || "").replace(/[^a-z,]/g, "").split(",").filter(Boolean).slice(0, 18);
-    const q = `deocoach_intel?select=id,kind,ref,city,industries,name,start_date,end_date,venue,url,audience,niches,mag,confidence,score,seen,votes,first_seen,last_seen&status=eq.active&score=gt.-3&end_date=gte.${today}${city ? `&or=(city.eq.${city},kind.eq.date_update)` : ind.length ? `&or=(industries.ov.{${ind.join(",")}},kind.eq.date_update)` : ""}&order=score.desc,start_date.asc&limit=80`;
+    const pro = PROK.includes(String(req.query.pro || "")) ? String(req.query.pro) : "";
+    const sel = "select=id,kind,ref,city,industries,name,start_date,end_date,venue,url,audience,niches,mag,confidence,score,seen,votes,first_seen,last_seen&status=eq.active&score=gt.-3&end_date=gte." + today;
+    const q = pro ? `deocoach_intel?${sel}&niches=cs.%7Bpro:${pro}%7D${city ? `&city=eq.${city}` : ""}&order=score.desc,start_date.asc&limit=${city ? 100 : 400}`
+      : `deocoach_intel?${sel}${city ? `&or=(city.eq.${city},kind.eq.date_update)` : ind.length ? `&or=(industries.ov.{${ind.join(",")}},kind.eq.date_update)` : ""}&order=score.desc,start_date.asc&limit=80`;
     const [r, st] = await Promise.all([db(q), getState()]); res.setHeader("Cache-Control", "s-maxage=600");
-    return res.status(200).json({ items: await r.json(), engine: { last: st.last || null, task: st.task || "", learned: st.learned || 0, runs: st.runs || 0, cities: CITIES.length } });
+    return res.status(200).json({ items: await r.json(), engine: { last: st.last || null, task: st.task || "", learned: st.learned || 0, runs: st.runs || 0, cities: CITIES.length, speaking: st.spk || null, speakNext: SPK_ORDER[(st.s || 0) % SPK_ORDER.length] } });
   }
   // ---------- CROWD LEARNING ----------
   if (req.method !== "POST") return res.status(405).end();
@@ -93,7 +111,7 @@ Reply with ONLY a JSON array: [{"name":"","start":"YYYY-MM-DD","end":"YYYY-MM-DD
     await db(`deocoach_intel?id=eq.${id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ votes, score, status: score <= -3 ? "hidden" : "active" }) }); return res.status(204).end(); }
   if (b.action === "add") { const e = b.event || {}; const city = String(e.city || "").replace(/[^a-z]/g, "").slice(0, 20);
     if (!e.name || !/^\d{4}-\d{2}-\d{2}$/.test(String(e.start || "")) || !city) return res.status(400).end();
-    await learn({ key: keyOf(e.name, e.start, city), kind: "crowd", city, name: clean(e.name, 140), start_date: e.start, end_date: /^\d{4}-\d{2}-\d{2}$/.test(String(e.end || "")) ? e.end : e.start, venue: clean(e.venue, 140), url: /^https?:\/\//.test(e.url || "") ? clean(e.url, 400) : "", audience: "", niches: NICHES.includes(e.niche) ? [e.niche] : [], mag: 4, confidence: "announced", score: 0 });
+    await learn({ key: keyOf(e.name, e.start, city), kind: "crowd", city, name: clean(e.name, 140), start_date: e.start, end_date: /^\d{4}-\d{2}-\d{2}$/.test(String(e.end || "")) ? e.end : e.start, venue: clean(e.venue, 140), url: /^https?:\/\//.test(e.url || "") ? clean(e.url, 400) : "", niches: (NICHES.includes(e.niche) ? [e.niche] : []).concat(PROK.includes(e.pro) ? ["pro:" + e.pro] : [], ["cfp", "apply", "nominate", "invite", "podcast"].includes(e.how) ? ["how:" + e.how] : [], /^\d{4}-\d{2}-\d{2}$/.test(String(e.deadline || "")) ? ["dl:" + e.deadline] : []), audience: clean(e.audience, 200), mag: Math.max(1, Math.min(6, Math.round(+e.mag || 4))), confidence: "announced", score: 0 });
     return res.status(204).end(); }
   res.status(400).end();
 };
