@@ -20,7 +20,7 @@ module.exports = async (req, res) => {
     const T = "Accessing Consulting Assignments, Projects & Jobs";
     const q = await fetch(`${url}/rest/v1/deocoach_signups?select=name,email&kind=eq.seminar`, { headers: H }); const rows = q.ok ? await q.json() : [];
     const eve = req.query.when === "eve", z = e.SEMINAR_ZOOM_LINK;
-    for (const p of rows) { if (await mail(e, p.email, eve ? `Tomorrow 8pm WAT: ${T}` : `Tonight 8pm WAT · 7pm UK: ${T}`, wrap(`<p>Dear ${esc(p.name.split(" ")[0])},</p><p>${eve ? "A reminder that tomorrow, Tuesday 22 December," : "Tonight"} at <b>8:00 PM WAT (7:00 PM UK)</b>, Coach David Adeoye Abodunrin hosts <b>${esc(T)}</b> with special guest Mr Shola Ajani, Founder of the African Consultants Network, live on Zoom.</p><p>${z ? `<b>Join here:</b> <a href="${esc(z)}">${esc(z)}</a>` : "The Zoom link will follow shortly."}</p><p>Before you join, open <a href="https://www.deocoach.com/consultants">deocoach.com/consultants</a> and pick your cities. See you there.</p>`))) sent++; }
+    for (const p of rows) { if (await mail(e, p.email, eve ? `Tomorrow 8pm WAT: ${T}` : `Tonight 8pm WAT · 7pm UK: ${T}`, wrap(`<p>Dear ${esc(p.name.split(" ")[0])},</p><p>${eve ? "A reminder that tomorrow, Tuesday 22 December," : "Tonight"} at <b>8:00 PM WAT (7:00 PM UK)</b>, the Consultants Network hosts <b>${esc(T)}</b> with Mr Shola Ajani and guest speaker Coach David Adeoye Abodunrin, live on Zoom.</p><p>${z ? `<b>Join here:</b> <a href="${esc(z)}">${esc(z)}</a>` : "The Zoom link will follow shortly."}</p><p>Before you join, open <a href="https://www.deocoach.com/consultants">deocoach.com/consultants</a> and pick your cities. See you there.</p>`))) sent++; }
     return res.json({ ok: true, sent });
   }
   if (what === "f50") {
