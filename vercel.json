@@ -48,6 +48,71 @@
   },
   "redirects": [
     {
+      "source": "/executive-coaching",
+      "destination": "/#coaching",
+      "permanent": false
+    },
+    {
+      "source": "/speakers-hub",
+      "destination": "/#for-speaker",
+      "permanent": false
+    },
+    {
+      "source": "/for-speakers",
+      "destination": "/#for-speaker",
+      "permanent": false
+    },
+    {
+      "source": "/mentors",
+      "destination": "/#for-mentor",
+      "permanent": false
+    },
+    {
+      "source": "/mentor",
+      "destination": "/#for-mentor",
+      "permanent": false
+    },
+    {
+      "source": "/facilitators",
+      "destination": "/#for-facilitator",
+      "permanent": false
+    },
+    {
+      "source": "/facilitator",
+      "destination": "/#for-facilitator",
+      "permanent": false
+    },
+    {
+      "source": "/coach",
+      "destination": "/#for-coach",
+      "permanent": false
+    },
+    {
+      "source": "/consultant",
+      "destination": "/#for-consultant",
+      "permanent": false
+    },
+    {
+      "source": "/trainr",
+      "destination": "/#for-trainer",
+      "permanent": false
+    },
+    {
+      "source": "/trainers",
+      "destination": "/#for-trainer",
+      "permanent": false
+    },
+    {
+      "source": "/trainer",
+      "destination": "/#for-trainer",
+      "permanent": false
+    },
+    {
+      "source": "/mcs-hub",
+      "destination": "/#for-mc",
+      "permanent": false
+    },
+    {
       "source": "/facilitator-opportunities",
       "destination": "/#cityopps",
       "permanent": false
@@ -84,7 +149,7 @@
     },
     {
       "source": "/mc",
-      "destination": "/#mcs",
+      "destination": "/#for-mc",
       "permanent": false
     },
     {
@@ -169,7 +234,7 @@
     },
     {
       "source": "/consultants",
-      "destination": "/#consultants",
+      "destination": "/#for-consultant",
       "permanent": false
     },
     {
@@ -219,7 +284,7 @@
     },
     {
       "source": "/coaching",
-      "destination": "/#coaching",
+      "destination": "/#for-coach",
       "permanent": false
     },
     {
