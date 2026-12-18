@@ -762,7 +762,7 @@ function plan(months){
 /* ---------- navigation ---------- */
 const VIEWS=[
  ["start","✧","Start here",""],["seminar","◉","Seminar · 22 Dec · free",""],["join","➜","Sign on",""],["coaches","⌕","Find a Coach or Consultant",""],["speakers","✷","Find a Speaker",""],["mcs","❂","Find an MC or Host",""],["listme","✚","List yourself (coaches, consultants, speakers & MCs)",""],["speaking","❝","Book David to speak",""],["founding50","★","The Founding 100",""],["coaching","✦","Executive coaching",""],["consulting","⬡","Consulting services",""],["member","◆","Membership",""],["lcan","✦","LCAN members · free",""],["acw","◉","ACW session · 25 Nov",""],["free","✚","Free Toolkit",""],["home","✦","Command Centre",""],
- ["atlas","◉","Horizon Atlas","Futures & opportunities"],["trade","⇄","The Future of Trade","Futures & opportunities"],["industry","⬡","Industry Intelligence","Futures & opportunities"],["events","✷","Events & Happenings Radar","Futures & opportunities"],["bodies","⌘","Professional Bodies Map","Futures & opportunities"],["bizdev","⟁","Budget & Pipeline Engine","Futures & opportunities"],["briefing","☼","Daily & weekly briefing","Futures & opportunities"],["minds","❖","City Minds & Culture","Futures & opportunities"],["opps","✉","Opportunity Desk","Futures & opportunities"],["cityopps","◎","Opportunities by City · 56","Futures & opportunities"],["speakopps","❝","Speaking & MC Opportunities","Futures & opportunities"],["stage","✷","Stage Desk for speakers","Futures & opportunities"],["evidence","▤","Evidence & insight feeds","Futures & opportunities"],
+ ["atlas","◉","Horizon Atlas","Futures & opportunities"],["trade","⇄","The Future of Trade","Futures & opportunities"],["industry","⬡","Industry Intelligence","Futures & opportunities"],["events","✷","Events & Happenings Radar","Futures & opportunities"],["bodies","⌘","Professional Bodies Map","Futures & opportunities"],["bizdev","⟁","Budget & Pipeline Engine","Futures & opportunities"],["briefing","☼","Daily & weekly briefing","Futures & opportunities"],["minds","❖","City Minds & Culture","Futures & opportunities"],["opps","✉","Opportunity Desk","Futures & opportunities"],["cityopps","◎","Opportunities by City · 250","Futures & opportunities"],["speakopps","❝","Speaking & MC Opportunities","Futures & opportunities"],["stage","✷","Stage Desk for speakers","Futures & opportunities"],["evidence","▤","Evidence & insight feeds","Futures & opportunities"],
  ["fas","❂","Future Activation hub","Future Activation"],["clients","♢","Client workspaces","Future Activation"],["backcast","⟲","Coach Backcasting","Future Activation"],["power","⚑","Power Moves","Future Activation"],["scenarios","⌬","Scenario Engine","Future Activation"],["game","♞","Strategic Interaction","Future Activation"],["cocreate","✺","CoachCoCreation","Future Activation"],["caplib","▦","320 Capabilities","Future Activation"],["methods","❦","Methodology Atlas","Future Activation"],["templates","✎","Working Templates","Future Activation"],["governance","⚖","Measurement & Governance","Future Activation"],
  ["profile","☺","My profile","Me"],["signature","✧","Coach Signature","Me"],["ladder","▲","Competency Ladder","Me"],
  ["niches","⌁","Niche Radar · 10 years","Money"],["income","₦","Capability to Income","Money"],
@@ -1193,6 +1193,259 @@ async function sbGo(){const m=document.getElementById("sbmsg");m.textContent="Su
  window.addEventListener("hashchange",()=>{views++;if(views>=3)setTimeout(ask,1200);});setTimeout(ask,75000);})();
 function unlockCard(n,preview){return `<div class="unlock"><div class="ublur" aria-hidden="true">${preview.map(t=>`<div>${esc(t)}</div>`).join("")}</div><div class="ubox"><b>🔒 ${n} more opportunit${n===1?"y":"ies"} matched your search</b><p class="small" style="margin:.3rem 0 .6rem">Unlock them free — and get new ones every week by email.</p><form class="flex" style="gap:8px;flex-wrap:wrap" onsubmit="event.preventDefault();unlockGo()"><label for="ulem" class="sr">Email</label><input id="ulem" type="email" autocomplete="email" placeholder="your@email.com" required style="flex:1;min-width:200px"><button class="btn" type="submit">Unlock free ▸</button></form><p class="small" id="ulmsg" style="margin-top:6px">By unlocking you agree to receive DeoCoach opportunity emails. Unsubscribe any time.</p></div></div>`;}
 async function unlockGo(){const m=document.getElementById("ulmsg");m.textContent="Unlocking…";const e=await quickSub(document.getElementById("ulem").value,"weekly","unlock");if(e){m.textContent=e;return;}if(typeof loadOpps==="function")loadOpps();}
+
+// ---- DeoCoach 250: the optimal city set ----
+// 56 founding cities + 194 added Dec 2026. Each city carries profession focus flags:
+//   C = consulting, S = speaking & MC, K = coaching & mentoring, T = training & facilitation.
+// Compact rows: [id, city, country, lon, lat, tier(1-3), "niches", "flags", hub, "issue|issue|issue"]
+const C250_AF=[
+["enugu","Enugu","Nigeria",7.50,6.46,2,"career sme faith","CKT","South-East's administrative and services centre, coal-city heritage, growing tech scene","Youth jobs and migration|SME growth and access to finance|Infrastructure and power"],
+["beninc","Benin City","Nigeria",5.63,6.34,1,"sme youth creative","CT","Edo State capital: trade, culture, universities and a rising tech and creative scene","Youth employment|Migration pressure|Small-business growth"],
+["uyo","Uyo","Nigeria",7.91,5.04,1,"gov sme green","CT","Akwa Ibom capital: state-led infrastructure, oil and gas services","Diversifying beyond oil|Public-sector delivery|Youth skills"],
+["kaduna","Kaduna","Nigeria",7.44,10.52,2,"gov youth sme","CT","North-West hub: government, military, manufacturing and agriculture","Security and stability|Youth jobs|Agro-processing growth"],
+["calabar","Calabar","Nigeria",8.32,4.96,1,"creative sme gov","CST","Cross River capital: tourism, festivals and public-sector projects","Tourism recovery|Public-service performance|Youth enterprise"],
+["abeokuta","Abeokuta","Nigeria",3.35,7.16,1,"sme career youth","CT","Ogun State capital near the Lagos industrial belt","Industrial growth corridor|Skills for manufacturing|Housing and transport"],
+["warri","Warri","Nigeria",5.75,5.52,1,"green sme mgr","CT","Delta oil and gas services hub","Energy transition|Local content|Security"],
+["ilorin","Ilorin","Nigeria",4.55,8.50,1,"youth sme faith","CT","Kwara capital: universities, trade, gateway between North and South","Graduate employment|SME finance|Public-sector reform"],
+["takoradi","Takoradi","Ghana",-1.76,4.90,1,"green sme mgr","CT","Western Ghana's oil, gas and port city","Oil-and-gas local content|Port logistics|Skills for energy"],
+["tamale","Tamale","Ghana",-0.84,9.40,1,"gov youth sme","CT","Northern Ghana's development and NGO hub","Agriculture and food security|Youth jobs|Donor programme delivery"],
+["capecoast","Cape Coast","Ghana",-1.25,5.11,1,"youth creative career","CT","University and heritage city; diaspora tourism","Education quality|Heritage tourism|Graduate jobs"],
+["kisumu","Kisumu","Kenya",34.76,-0.09,1,"sme gov green","CT","Lake Victoria hub: trade, health programmes and devolved government","County delivery|Lake economy|Health and youth"],
+["nakuru","Nakuru","Kenya",36.07,-0.30,1,"sme green career","CT","Rift Valley agribusiness and new city status","Agribusiness value chains|Urban growth|Skills"],
+["eldoret","Eldoret","Kenya",35.27,0.51,1,"sme youth","CT","North Rift agriculture, athletics and university town","Agro-processing|Youth enterprise|Sport economy"],
+["arusha","Arusha","Tanzania",36.68,-3.37,2,"gov global green","CST","East African Community HQ, safari economy and conference city","Regional integration|Tourism|Conference hosting"],
+["dodoma","Dodoma","Tanzania",35.74,-6.17,1,"gov mgr","CT","Tanzania's capital: ministries relocating from Dar","Public-sector capability|Urban planning|Service delivery"],
+["zanzibar","Zanzibar City","Tanzania",39.19,-6.16,1,"creative green sme","ST","Island tourism, blue economy and retreat venue","Blue economy|Tourism skills|Youth jobs"],
+["jinja","Jinja","Uganda",33.20,0.42,1,"sme green","T","Source of the Nile: industry, tourism and agriculture","Industrial revival|Tourism|Youth enterprise"],
+["pretoria","Pretoria","South Africa",28.19,-25.75,3,"gov exec mgr","CSKT","Administrative capital: government, embassies, universities and agencies","State capability|Unemployment|Energy security"],
+["gqeberha","Gqeberha","South Africa",25.60,-33.96,1,"mgr sme green","CT","Automotive manufacturing and port city (formerly Port Elizabeth)","Auto industry transition|Unemployment|Port logistics"],
+["bloemfontein","Bloemfontein","South Africa",26.21,-29.12,1,"gov youth","CT","Judicial capital and Free State hub","Public-sector delivery|Youth jobs|Agriculture"],
+["alexandria","Alexandria","Egypt",29.92,31.20,2,"sme mgr creative","CST","Egypt's Mediterranean port, industry and university city","Industrial jobs|Port and logistics|Youth skills"],
+["sharm","Sharm El Sheikh","Egypt",34.33,27.92,2,"global gov","S","Summit and conference resort (COP27 host)","Global summits|Tourism|Climate diplomacy"],
+["rabat","Rabat","Morocco",-6.84,34.02,2,"gov global","CST","Morocco's capital: ministries, embassies and international agencies","Public reform|Africa partnerships|Youth employment"],
+["marrakech","Marrakech","Morocco",-7.99,31.63,2,"global creative","ST","Global conference and summit venue (IMF/World Bank 2023 host)","Events economy|Tourism|Crafts and creative industries"],
+["tangier","Tangier","Morocco",-5.83,35.76,1,"sme mgr","CT","Tanger Med port and automotive free zones","Manufacturing growth|Logistics skills|Investment"],
+["algiers","Algiers","Algeria",3.06,36.75,2,"gov mgr green","CT","Algeria's capital: state enterprises, energy and government","Economic diversification|Youth jobs|Energy"],
+["oran","Oran","Algeria",-0.63,35.70,1,"sme mgr","CT","Western Algeria's port and industrial city","Industry|Port logistics|Youth enterprise"],
+["sfax","Sfax","Tunisia",10.76,34.74,1,"sme mgr","CT","Tunisia's industrial and trading second city","SME growth|Exports|Skills"],
+["cotonou","Cotonou","Benin",2.42,6.37,2,"gov sme global","CST","Economic capital, port and regional trade hub","Port-led growth|Public reform|Youth jobs"],
+["lome","Lomé","Togo",1.22,6.13,2,"gov global sme","CST","Port, logistics and pan-African finance HQs (Ecobank, ASKY)","Logistics hub ambitions|Finance|Youth skills"],
+["conakry","Conakry","Guinea",-13.71,9.51,1,"gov green","CT","Capital and mining-services hub","Mining governance|Public reform|Infrastructure"],
+["monrovia","Monrovia","Liberia",-10.80,6.30,1,"gov youth","CT","Capital and donor-programme hub","Institution building|Youth jobs|Health and education"],
+["banjul","Banjul","Gambia",-16.58,13.45,1,"gov youth","CT","Capital and regional conference venue","Youth migration|Tourism|Public reform"],
+["yaounde","Yaoundé","Cameroon",11.50,3.87,2,"gov mgr","CT","Political capital: ministries and international agencies","Governance|Public-sector capability|Youth jobs"],
+["libreville","Libreville","Gabon",9.45,0.39,1,"gov green","CT","Capital, oil and forestry economy, ECCAS institutions","Diversification|Green economy|Public reform"],
+["brazzaville","Brazzaville","Republic of the Congo",15.27,-4.27,1,"gov green","CT","Capital and Congo Basin forest-economy hub","Oil diversification|Forest economy|Youth jobs"],
+["lubumbashi","Lubumbashi","DR Congo",27.48,-11.66,1,"green mgr","CT","Copper and cobalt mining capital","Mining supply chains|Responsible minerals|Skills"],
+["bulawayo","Bulawayo","Zimbabwe",28.58,-20.15,1,"sme mgr","CT","Industrial city and gateway to the south-west","Industrial revival|Jobs|Skills retention"],
+["lilongwe","Lilongwe","Malawi",33.79,-13.96,1,"gov youth","CT","Capital and donor-programme hub","Agriculture|Public reform|Youth jobs"],
+["blantyre","Blantyre","Malawi",35.00,-15.79,1,"sme career","CT","Commercial capital of Malawi","SME growth|Finance|Skills"],
+["tana","Antananarivo","Madagascar",47.51,-18.88,1,"gov sme","CT","Capital: government, donors and outsourcing","Poverty reduction|Business process outsourcing|Governance"],
+["portlouis","Port Louis","Mauritius",57.50,-20.16,2,"global exec ai","CSKT","International finance centre and Africa gateway","Fintech and offshore finance|Talent shortage|Africa expansion"],
+["djibouti","Djibouti","Djibouti",43.15,11.59,1,"gov global","CT","Port, logistics and military-base hub on the Red Sea","Logistics growth|Regional trade|Skills"],
+["praia","Praia","Cabo Verde",-23.51,14.93,1,"gov global","CT","Capital of a stable island democracy and diaspora economy","Blue economy|Tourism|Digital nomads"],
+["ndola","Ndola","Zambia",28.64,-12.96,1,"mgr sme","CT","Copperbelt commercial centre","Mining services|Diversification|Skills"],
+["beira","Beira","Mozambique",34.84,-19.83,1,"green sme","CT","Port and corridor city, climate-resilience programmes","Climate resilience|Port corridor|Jobs"],
+["mbabane","Mbabane","Eswatini",31.14,-26.32,1,"gov sme","CT","Capital and government centre","Public reform|SME growth|Health"],
+["maseru","Maseru","Lesotho",27.48,-29.31,1,"gov youth","CT","Capital; textiles and water economy","Jobs|Public reform|Youth"],
+["victoriasc","Victoria","Seychelles",55.45,-4.62,1,"green global","T","Island capital and blue-economy pioneer","Blue economy|Tourism|Climate"]];
+
+const C250_GL=[
+// UK & Ireland
+["leeds","Leeds","United Kingdom",-1.55,53.80,2,"mgr sme career","CSKT","Largest UK financial and legal centre outside London; health and digital","Regional growth|Skills|NHS and public services"],
+["bristol","Bristol","United Kingdom",-2.59,51.45,2,"creative ai green","CSKT","Aerospace, creative and tech hub of the South West","Tech growth|Housing costs|Net zero"],
+["liverpool","Liverpool","United Kingdom",-2.98,53.41,2,"creative sme","CSKT","Port, culture, health science and convention city (ACC Liverpool)","Regeneration|Skills|Events economy"],
+["newcastle","Newcastle","United Kingdom",-1.61,54.98,2,"sme mgr","CSKT","North East business, universities and digital","Levelling up|Skills|Green industry"],
+["nottingham","Nottingham","United Kingdom",-1.15,52.95,1,"sme career","CKT","East Midlands services and universities","Graduate retention|SME growth|Public services"],
+["leicester","Leicester","United Kingdom",-1.13,52.64,1,"sme faith family","CKT","Diverse city: manufacturing, retail and diaspora enterprise","SME growth|Community cohesion|Skills"],
+["sheffield","Sheffield","United Kingdom",-1.47,53.38,1,"mgr green","CKT","Advanced manufacturing and universities","Industrial renewal|Skills|Net zero"],
+["belfast","Belfast","United Kingdom",-5.93,54.60,2,"ai mgr","CSKT","Cyber security, fintech and professional services","Tech growth|Peace dividend|Skills"],
+["mk","Milton Keynes","United Kingdom",-0.76,52.04,1,"mgr sme","CKT","Fast-growing corporate and logistics hub","Corporate growth|Skills|Housing"],
+["oxford","Oxford","United Kingdom",-1.26,51.75,2,"exec ai global","CSKT","World university city, life sciences and AI","Research commercialisation|Housing|Leadership"],
+["cambridge","Cambridge","United Kingdom",0.12,52.21,2,"ai exec","CSKT","Silicon Fen: tech, biotech and research","Scaling start-ups|Housing|Talent"],
+["reading","Reading","United Kingdom",-0.97,51.45,1,"mgr ai","CKT","Thames Valley tech and corporate HQs","Corporate change|AI adoption|Commuting"],
+["aberdeen","Aberdeen","United Kingdom",-2.10,57.15,1,"green mgr","CKT","Energy capital moving from oil to renewables","Energy transition|Reskilling|Jobs"],
+["swansea","Swansea","United Kingdom",-3.94,51.62,1,"sme green","CT","Wales's second city: universities and energy","Regeneration|Skills|Net zero"],
+["newport","Newport","United Kingdom",-3.00,51.59,1,"global sme","ST","ICC Wales conference centre and semiconductor cluster","Events economy|Semiconductors|Skills"],
+["coventry","Coventry","United Kingdom",-1.51,52.41,1,"mgr green","CKT","Automotive, battery and university city","EV transition|Skills|Regeneration"],
+["brighton","Brighton","United Kingdom",-0.14,50.82,1,"creative well","SK","Creative, digital and conference seaside city","Creative economy|Wellbeing|Housing"],
+["southampton","Southampton","United Kingdom",-1.40,50.91,1,"mgr sme","CT","Port, maritime and university city","Maritime industry|Skills|Logistics"],
+["cork","Cork","Ireland",-8.47,51.90,1,"ai mgr","CKT","Pharma, tech and Ireland's second city","Multinational growth|Housing|Talent"],
+// Europe
+["frankfurt","Frankfurt","Germany",8.68,50.11,3,"exec global ai","CSKT","Eurozone finance capital (ECB) and trade-fair city","Finance and regulation|AI in banking|Talent"],
+["munich","Munich","Germany",11.58,48.14,3,"exec ai mgr","CSKT","Engineering, automotive, insurance and trade fairs","Industrial transformation|AI|Leadership"],
+["hamburg","Hamburg","Germany",9.99,53.55,2,"mgr green","CSKT","Port, media and logistics hub","Logistics|Green shipping|Talent"],
+["dusseldorf","Düsseldorf","Germany",6.77,51.23,2,"exec mgr","CSKT","Corporate HQs and trade fairs","Corporate change|Energy|Talent"],
+["zurich","Zurich","Switzerland",8.54,47.38,3,"exec global ai","CSKT","Banking, insurance and tech capital","Finance innovation|AI|Leadership"],
+["madrid","Madrid","Spain",-3.70,40.42,3,"exec global","CSKT","Spain's capital and Latin America gateway","Corporate growth|Latin America links|Talent"],
+["barcelona","Barcelona","Spain",2.17,41.39,3,"creative ai global","CSKT","Tech, design and world conference city (MWC)","Events economy|Tech growth|Housing"],
+["lisbon","Lisbon","Portugal",-9.14,38.72,3,"global ai creative","CSKT","Start-up capital and world's top association-meeting city","Start-up growth|Talent inflow|Housing"],
+["porto","Porto","Portugal",-8.61,41.15,1,"sme creative","ST","Tech and conference city","Tech nearshoring|Tourism|Talent"],
+["milan","Milan","Italy",9.19,45.46,3,"exec creative","CSKT","Italy's finance, fashion and design capital","Luxury and design|Finance|Talent"],
+["rome","Rome","Italy",12.50,41.90,2,"gov faith global","CST","UN food agencies (FAO, IFAD, WFP), government and the Vatican","Food security|Public reform|Faith institutions"],
+["vienna","Vienna","Austria",16.37,48.21,3,"gov global","CSKT","UN agencies (IAEA, UNIDO), OPEC and top conference city","Multilateral work|Energy|Events"],
+["prague","Prague","Czech Republic",14.44,50.08,2,"ai global","CST","Central Europe tech and conference city","Tech services|Talent|Events"],
+["budapest","Budapest","Hungary",19.04,47.50,2,"mgr ai","CST","Shared-services and automotive hub","Shared services|AI|Talent"],
+["warsaw","Warsaw","Poland",21.01,52.23,3,"mgr ai exec","CSKT","Central Europe's largest business centre","Business services|AI|Leadership"],
+["stockholm","Stockholm","Sweden",18.07,59.33,3,"ai well exec","CSKT","Tech unicorns, sustainability and inclusive leadership","Scaling tech|Wellbeing|Sustainability"],
+["copenhagen","Copenhagen","Denmark",12.57,55.68,2,"green well","CSKT","Green tech, life sciences and conference city","Green transition|Life sciences|Wellbeing"],
+["oslo","Oslo","Norway",10.75,59.91,2,"green exec","CSK","Energy, sovereign wealth and sustainability","Energy transition|Governance|Leadership"],
+["helsinki","Helsinki","Finland",24.94,60.17,2,"ai well","CSK","Tech, education and gaming","Tech skills|Education|Wellbeing"],
+["athens","Athens","Greece",23.73,37.98,2,"sme global","CST","Shipping, tourism and recovery economy","Economic recovery|Shipping|Talent return"],
+["luxembourg","Luxembourg","Luxembourg",6.13,49.61,2,"exec global","CK","Fund management and EU institutions","Finance regulation|Talent|Leadership"],
+["thehague","The Hague","Netherlands",4.30,52.08,2,"gov global","CT","International courts, peace and justice institutions","International law|Security|Governance"],
+["rotterdam","Rotterdam","Netherlands",4.48,51.92,2,"green mgr","CST","Europe's largest port","Green ports|Logistics|Skills"],
+["lyon","Lyon","France",4.84,45.76,2,"mgr exec","CSKT","Industry, health and Interpol HQ","Industrial change|Health tech|Talent"],
+["bucharest","Bucharest","Romania",26.10,44.43,1,"ai mgr","CT","IT outsourcing and services hub","Tech services|Talent drain|Growth"],
+["tallinn","Tallinn","Estonia",24.75,59.44,1,"ai gov","CS","Digital government pioneer","E-government|Cyber|Start-ups"],
+["valencia","Valencia","Spain",-0.38,39.47,1,"sme creative","ST","Port, start-ups and congress city","Start-up growth|Tourism|Port"],
+["krakow","Kraków","Poland",19.94,50.06,1,"ai mgr","CT","Shared-services and tech hub","Business services|AI|Talent"],
+["antwerp","Antwerp","Belgium",4.40,51.22,1,"mgr green","CT","Port, chemicals and diamonds","Green chemicals|Port|Skills"],
+["gothenburg","Gothenburg","Sweden",11.97,57.71,1,"mgr green","CT","Automotive and port city","EV transition|Logistics|Skills"],
+["valletta","Valletta","Malta",14.51,35.90,1,"global sme","ST","Gaming, fintech and conference island","Fintech|Events|Talent"],
+["riga","Riga","Latvia",24.11,56.95,1,"ai mgr","CT","Baltic business-services hub","Tech services|Security|Talent"],
+// North America
+["chicago","Chicago","United States",-87.63,41.88,3,"exec mgr global","CSKT","Finance, HQs and the largest US convention centre (McCormick Place)","Corporate change|Talent|Events"],
+["la","Los Angeles","United States",-118.24,34.05,3,"creative exec","CSKT","Media, entertainment and Pacific trade","Creator economy|AI in media|Housing"],
+["sf","San Francisco","United States",-122.42,37.77,3,"ai exec","CSKT","Global AI and tech capital","AI disruption|Leadership|Housing"],
+["boston","Boston","United States",-71.06,42.36,3,"exec ai well","CSKT","Universities, biotech and consulting firms","Life sciences|AI|Leadership"],
+["miami","Miami","United States",-80.19,25.76,2,"global sme","CSKT","Latin America and Caribbean gateway; finance and events","Diaspora markets|Finance|Events"],
+["dallas","Dallas","United States",-96.80,32.78,3,"exec mgr faith","CSKT","Corporate HQs and fast business growth","HQ relocation|Leadership|Faith communities"],
+["charlotte","Charlotte","United States",-80.84,35.23,2,"exec mgr","CSKT","Second-largest US banking centre","Banking|Leadership|Talent"],
+["seattle","Seattle","United States",-122.33,47.61,3,"ai exec","CSKT","Cloud, e-commerce and AI giants","AI|Tech layoffs and reskilling|Leadership"],
+["philadelphia","Philadelphia","United States",-75.17,39.95,2,"mgr gov","CSKT","Health, education and government","Health systems|Workforce|Public services"],
+["denver","Denver","United States",-104.99,39.74,2,"well green","CSK","Growth city: energy, aerospace and outdoor economy","Growth|Wellbeing|Energy"],
+["austin","Austin","United States",-97.74,30.27,2,"ai creative","CSKT","Tech hub and SXSW","Tech growth|Creator economy|Housing"],
+["minneapolis","Minneapolis","United States",-93.27,44.98,2,"mgr exec","CK","Fortune 500 HQs and health care","Corporate leadership|Health|Talent"],
+["orlando","Orlando","United States",-81.38,28.54,2,"global","S","Major US convention and events city","Events economy|Tourism|Hospitality"],
+["lasvegas","Las Vegas","United States",-115.14,36.17,2,"global","S","World trade-show capital (CES)","Events economy|Hospitality|Speakers market"],
+["sandiego","San Diego","United States",-117.16,32.72,2,"ai green","CSK","Biotech, defence and conference city","Biotech|Defence|Talent"],
+["baltimore","Baltimore","United States",-76.61,39.29,1,"gov well","CT","Health systems, federal contracting and port","Health|Federal work|Community"],
+["phoenix","Phoenix","United States",-112.07,33.45,2,"mgr ai","CSKT","Semiconductors and fast-growing metro","Chip industry|Growth|Water"],
+["detroit","Detroit","United States",-83.05,42.33,2,"mgr green","CSKT","Automotive and mobility transformation","EV transition|Regeneration|Skills"],
+["nashville","Nashville","United States",-86.78,36.16,2,"creative faith","SK","Music, health care and faith publishing","Health care|Creative economy|Faith"],
+["raleigh","Raleigh","United States",-78.64,35.78,1,"ai career","CK","Research Triangle tech and life sciences","Tech growth|Talent|Life sciences"],
+["vancouver","Vancouver","Canada",-123.12,49.28,3,"ai green global","CSKT","Pacific gateway: tech, film and clean energy","Tech growth|Housing|Asia links"],
+["montreal","Montreal","Canada",-73.57,45.50,3,"ai global","CSKT","AI research, aerospace and international organisations (ICAO)","AI|Bilingual markets|Talent"],
+["calgary","Calgary","Canada",-114.07,51.05,2,"green exec","CSKT","Energy capital diversifying into tech","Energy transition|Diversification|Talent"],
+["ottawa","Ottawa","Canada",-75.70,45.42,2,"gov ai","CT","Federal government and tech","Public service|Procurement|AI"],
+["edmonton","Edmonton","Canada",-113.49,53.55,1,"green gov","CT","Alberta capital: energy and government","Energy|Public sector|Skills"],
+["winnipeg","Winnipeg","Canada",-97.14,49.90,1,"gov sme","CT","Prairie hub with a large African diaspora","Newcomer integration|SMEs|Public services"],
+["halifax","Halifax","Canada",-63.57,44.65,1,"green sme","CT","Atlantic port and ocean tech","Ocean economy|Talent attraction|Housing"],
+// Latin America & Caribbean
+["mexicocity","Mexico City","Mexico",-99.13,19.43,3,"exec global","CSKT","Mexico's capital: finance, HQs and nearshoring","Nearshoring|Security|Leadership"],
+["monterrey","Monterrey","Mexico",-100.32,25.69,2,"mgr exec","CKT","Industrial and nearshoring powerhouse","Manufacturing|Talent|Water"],
+["guadalajara","Guadalajara","Mexico",-103.35,20.66,1,"ai sme","CT","Mexico's Silicon Valley","Tech growth|Talent|Security"],
+["bogota","Bogotá","Colombia",-74.07,4.71,3,"exec gov global","CSKT","Colombia's capital and Andean business hub","Investment|Peace and security|Leadership"],
+["medellin","Medellín","Colombia",-75.56,6.25,2,"ai creative","CST","Innovation and conference city","Innovation|Tourism|Inequality"],
+["lima","Lima","Peru",-77.04,-12.05,2,"mgr gov","CST","Peru's capital: mining services and finance","Mining|Governance|SMEs"],
+["santiago","Santiago","Chile",-70.67,-33.45,3,"exec green","CSKT","Chile's capital: finance, mining and lithium","Lithium and green energy|Leadership|Talent"],
+["buenosaires","Buenos Aires","Argentina",-58.38,-34.60,3,"exec creative","CSKT","Argentina's capital: services, tech and culture","Economic volatility|Tech services|Leadership"],
+["rio","Rio de Janeiro","Brazil",-43.17,-22.91,3,"global creative","CSKT","Energy, media and summit city","Energy|Events|Inequality"],
+["brasilia","Brasília","Brazil",-47.88,-15.79,2,"gov","CT","Federal capital","Public reform|Procurement|Governance"],
+["panama","Panama City","Panama",-79.52,8.98,2,"global sme","CST","Canal, logistics and regional HQs","Logistics|Finance|Regional HQs"],
+["sanjosecr","San José","Costa Rica",-84.09,9.93,1,"green sme","CT","Services, med-tech and green economy","Med-tech|Green growth|Skills"],
+["kingston","Kingston","Jamaica",-76.79,18.01,2,"global faith creative","CSKT","Caribbean business hub with deep African heritage","Diaspora links|Youth jobs|Creative economy"],
+["portofspain","Port of Spain","Trinidad and Tobago",-61.52,10.65,2,"green global","CSKT","Energy and Caribbean finance centre","Energy diversification|Regional trade|Talent"],
+["bridgetown","Bridgetown","Barbados",-59.61,13.10,1,"global gov","CST","Caribbean finance and climate-finance diplomacy","Climate finance|Tourism|Africa–Caribbean links"],
+["nassau","Nassau","Bahamas",-77.34,25.05,1,"global","S","Finance and conference resort","Finance|Tourism|Climate"],
+["santodomingo","Santo Domingo","Dominican Republic",-69.93,18.49,1,"sme global","CT","Fast-growing Caribbean economy","Growth|Tourism|Skills"],
+// Middle East & Türkiye
+["jeddah","Jeddah","Saudi Arabia",39.17,21.54,3,"exec sme faith","CSKT","Red Sea commercial capital and gateway to Makkah","Vision 2030|Tourism|Women in work"],
+["dammam","Dammam","Saudi Arabia",50.10,26.43,2,"green mgr","CT","Eastern Province energy and industry","Energy|Industrial skills|Localisation"],
+["muscat","Muscat","Oman",58.41,23.59,2,"gov exec","CSKT","Oman's capital: government and diversification","Vision 2040|Omanisation|Tourism"],
+["kuwait","Kuwait City","Kuwait",47.98,29.38,2,"exec gov","CSKT","Oil wealth and public-sector reform","Diversification|Public reform|Leadership"],
+["manama","Manama","Bahrain",50.59,26.23,2,"exec global","CSKT","Gulf finance and fintech hub","Fintech|Finance|Talent"],
+["sharjah","Sharjah","United Arab Emirates",55.39,25.35,1,"creative faith","CST","Culture, education and publishing emirate","Education|Culture|SMEs"],
+["istanbul","Istanbul","Türkiye",28.98,41.01,3,"exec global sme","CSKT","Bridge of Europe and Asia; trade and Africa links","Inflation|Trade with Africa|Leadership"],
+["ankara","Ankara","Türkiye",32.86,39.93,2,"gov","CT","Turkish capital: government and defence","Public sector|Defence|Education"],
+["amman","Amman","Jordan",35.93,31.95,2,"gov global","CST","Regional NGO, UN and humanitarian hub","Humanitarian work|Youth jobs|Water"],
+// South Asia
+["newdelhi","New Delhi","India",77.21,28.61,3,"gov exec global","CSKT","India's capital: government, multilaterals and HQs","Governance|Development|Leadership"],
+["hyderabad","Hyderabad","India",78.49,17.39,3,"ai mgr","CSKT","Global tech and pharma centres","AI|Global capability centres|Talent"],
+["chennai","Chennai","India",80.27,13.08,2,"mgr ai","CSKT","Automotive, manufacturing and IT services","Manufacturing|AI|Skills"],
+["pune","Pune","India",73.86,18.52,2,"ai mgr","CKT","Education, IT and automotive","Tech growth|Skills|Housing"],
+["kolkata","Kolkata","India",88.36,22.57,2,"sme creative","CT","Eastern India's commercial capital","SMEs|Culture|Jobs"],
+["karachi","Karachi","Pakistan",67.01,24.86,2,"sme exec","CT","Pakistan's commercial and port capital","Economic stability|SMEs|Skills"],
+["lahore","Lahore","Pakistan",74.36,31.55,2,"sme creative","CT","Culture, textiles and tech services","Exports|Youth|Tech services"],
+["islamabad","Islamabad","Pakistan",73.05,33.68,2,"gov","CT","Capital: government and development partners","Governance|Development|Education"],
+["dhaka","Dhaka","Bangladesh",90.41,23.81,2,"mgr gov","CT","Garment exports and development programmes","Exports|Climate|Skills"],
+["colombo","Colombo","Sri Lanka",79.86,6.93,1,"sme global","CT","Port, services and recovery economy","Economic recovery|Tourism|Talent"],
+["kathmandu","Kathmandu","Nepal",85.32,27.72,1,"gov youth","T","Capital and donor-programme hub","Development|Youth migration|Tourism"],
+// East & South-East Asia
+["hongkong","Hong Kong","Hong Kong",114.17,22.32,3,"exec global","CSKT","Asia's finance and trade gateway","Finance|Talent|China links"],
+["shanghai","Shanghai","China",121.47,31.23,3,"exec global mgr","CSKT","China's commercial and finance capital","Market access|Leadership|AI"],
+["beijing","Beijing","China",116.41,39.90,3,"gov exec ai","CSKT","China's capital: government, SOEs and tech","Policy|AI|China–Africa ties"],
+["shenzhen","Shenzhen","China",114.06,22.54,3,"ai mgr","CSKT","Hardware, electronics and tech giants","Tech|Manufacturing|Exports"],
+["guangzhou","Guangzhou","China",113.26,23.13,2,"sme global","CST","Canton Fair city and China–Africa trade hub","Africa trade|Exports|Logistics"],
+["tokyo","Tokyo","Japan",139.69,35.69,3,"exec ai","CSKT","World's largest metro economy","Leadership|Ageing workforce|AI"],
+["osaka","Osaka","Japan",135.50,34.69,2,"mgr global","CST","Kansai business and Expo 2025 host","Industry|Events|Tourism"],
+["seoul","Seoul","South Korea",126.98,37.57,3,"ai exec","CSKT","Tech, culture and conference powerhouse","Tech|Wellbeing|Leadership"],
+["taipei","Taipei","Taiwan",121.56,25.03,2,"ai mgr","CSKT","Semiconductors and tech","Chips|Talent|Leadership"],
+["kualalumpur","Kuala Lumpur","Malaysia",101.69,3.14,3,"exec faith global","CSKT","Islamic finance and South-East Asia HQs","Islamic finance|Digital|Talent"],
+["jakarta","Jakarta","Indonesia",106.85,-6.21,3,"exec gov","CSKT","Indonesia's capital and ASEAN Secretariat","Growth|Capital relocation|Leadership"],
+["bangkok","Bangkok","Thailand",100.50,13.76,3,"global exec","CSKT","Regional UN hub (ESCAP) and conference city","Regional work|Tourism|Talent"],
+["manila","Manila","Philippines",120.98,14.60,2,"mgr gov","CSKT","Asian Development Bank HQ and outsourcing","Development finance|Outsourcing|AI"],
+["hochiminh","Ho Chi Minh City","Vietnam",106.66,10.82,2,"sme mgr","CST","Vietnam's commercial engine","Manufacturing shift|Start-ups|Talent"],
+["hanoi","Hanoi","Vietnam",105.85,21.03,2,"gov mgr","CT","Capital: government and development partners","Governance|FDI|Skills"],
+["chengdu","Chengdu","China",104.07,30.67,2,"ai sme","CT","Western China's tech and logistics hub","Tech|Logistics|Talent"],
+["hangzhou","Hangzhou","China",120.16,30.27,2,"ai sme","CT","E-commerce and AI capital","E-commerce|AI|Start-ups"],
+["busan","Busan","South Korea",129.08,35.18,1,"mgr global","ST","Port and convention city","Shipping|Events|Tourism"],
+["phnompenh","Phnom Penh","Cambodia",104.92,11.56,1,"gov sme","T","Capital and donor-programme hub","Development|Garments|Skills"],
+// Central Asia & Caucasus
+["almaty","Almaty","Kazakhstan",76.89,43.24,1,"sme global","CT","Central Asia's business hub","Diversification|Finance|Talent"],
+["tashkent","Tashkent","Uzbekistan",69.24,41.30,1,"gov mgr","CT","Reforming capital opening to investment","Reform|Investment|Skills"],
+["baku","Baku","Azerbaijan",49.87,40.41,1,"green gov","ST","Energy capital and summit host (COP29)","Energy|Summits|Diversification"],
+["tbilisi","Tbilisi","Georgia",44.79,41.72,1,"sme global","CT","Caucasus trade and start-up hub","Start-ups|Tourism|Reform"],
+// Oceania
+["melbourne","Melbourne","Australia",144.96,-37.81,3,"exec well creative","CSKT","Finance, education, culture and events","Leadership|Wellbeing|Education"],
+["brisbane","Brisbane","Australia",153.03,-27.47,2,"global green","CSKT","Fast-rising convention city and 2032 Olympics host","Events|Growth|Infrastructure"],
+["perth","Perth","Australia",115.86,-31.95,2,"green mgr","CSK","Mining and energy capital; Africa mining links","Mining|Energy transition|Talent"],
+["adelaide","Adelaide","Australia",138.60,-34.93,1,"green ai","CT","Defence, space and wine","Defence|Space|Skills"],
+["auckland","Auckland","New Zealand",174.76,-36.85,2,"well exec","CSK","New Zealand's business capital","Leadership|Wellbeing|Housing"],
+["wellington","Wellington","New Zealand",174.78,-41.29,1,"gov","CT","Government and creative hub","Public service|Creative|Talent"]];
+
+// Profession flags for the 56 founding cities
+const C250_FLAGS={lagos:"CSKT",abuja:"CSKT",ph:"CKT",ibadan:"CKT",kano:"CT",accra:"CSKT",kumasi:"CKT",nairobi:"CSKT",mombasa:"CST",kigali:"CSKT",kampala:"CSKT",dar:"CSKT",addis:"CSKT",jhb:"CSKT",cpt:"CSKT",durban:"CSKT",cairo:"CSKT",casa:"CSKT",tunis:"CST",dakar:"CSKT",abidjan:"CSKT",douala:"CKT",kinshasa:"CT",luanda:"CT",lusaka:"CKT",harare:"CKT",gaborone:"CKT",windhoek:"CKT",maputo:"CT",freetown:"CT",
+ london:"CSKT",manchester:"CSKT",dublin:"CSKT",paris:"CSKT",amsterdam:"CSKT",berlin:"CSKT",nyc:"CSKT",atlanta:"CSKT",houston:"CSKT",toronto:"CSKT",dubai:"CSKT",riyadh:"CSKT",doha:"CSKT",mumbai:"CSKT",bengaluru:"CSKT",singapore:"CSKT",sydney:"CSKT",saopaulo:"CSKT",cardiff:"CSKT",birmingham:"CSKT",edinburgh:"CSKT",glasgow:"CSKT",washington:"CSKT",geneva:"CSKT",abudhabi:"CSKT",brussels:"CSKT"};
+
+// Region for each new country (used for culture fallbacks and filters)
+const C250_MIND={career:["Getting ahead in a crowded job market","Show clear career outcomes: offers, promotions and pay rises","Package a 90-day career sprint; collect before-and-after stories"],
+ sales:["Closing more business in a tougher market","Tie your work to revenue and pipeline","Offer a sales-team sprint with measurable targets"],
+ money:["Making money work as prices rise","Show how your work turns into income","Price in local currency and time saved"],
+ global:["Plugging into global flows of trade, talent and ideas","Bring cross-border experience and a global network","Speak at the city's flagship conferences; partner with chambers and embassies"],
+ creative:["Turning creativity into sustainable income","Show portfolio-to-income results","Partner with creative hubs, festivals and media firms"],
+ mgr:["Getting more from teams under pressure","Lead with productivity and retention outcomes","Offer manager cohorts through HR and L&D buyers"],
+ exec:["Leading through fast, uncertain change","Lead with board-level credibility and measurable results","Build case studies with numbers; target CEOs, boards and HR directors"],
+ gov:["Delivering results inside public institutions","Frame your work as delivery capability and value for money","Register on procurement portals; learn the public-sector language; partner with donors"],
+ faith:["Living out faith and values at work and in business","Respect faith and community; lead with service","Partner with faith networks and their business fellowships"],
+ family:["Balancing family, work and community","Show family-friendly, practical outcomes","Run weekend and community-based formats"],
+ green:["What the energy transition means for my job and business","Position your work as transition readiness","Partner with energy, utility and climate programmes"],
+ ai:["Staying relevant as AI changes work","Show practical AI adoption with human outcomes","Run AI-readiness workshops for teams and leaders"],
+ well:["Performing well without burning out","Lead with wellbeing and performance together","Offer wellbeing-and-performance programmes through HR"],
+ women:["Advancing women in leadership","Show sponsorship and promotion outcomes","Partner with women-in-business networks"],
+ sme:["Growing a small business that lasts","Show revenue, systems and survival outcomes","Partner with chambers, banks and enterprise programmes"],
+ youth:["Creating jobs and futures for young people","Show employability and enterprise outcomes","Partner with universities, NGOs and youth programmes"]};
+
+
+// Balance the focus sets to the optimal numbers (consulting ~200, speaking ~150, coaching ~150, training ~170)
+const C250_NOC="capecoast eldoret nakuru bulawayo ndola blantyre abeokuta ilorin warri bloemfontein oran sfax swansea southampton coventry sheffield leicester krakow antwerp gothenburg riga bucharest halifax winnipeg edmonton santodomingo sanjosecr guadalajara chengdu hangzhou tbilisi adelaide".split(" ");
+const C250_NOT="nottingham leicester sheffield mk reading aberdeen coventry cork oxford cambridge hamburg dusseldorf lyon copenhagen miami charlotte philadelphia austin phoenix detroit calgary monterrey muscat kuwait manama chennai pune taipei brisbane newport porto valencia valletta busan baku prague budapest athens rotterdam medellin panama bridgetown sharjah guangzhou osaka hochiminh frankfurt zurich munich milan stockholm sf seattle boston la dallas vancouver montreal hongkong shenzhen tokyo seoul melbourne madrid".split(" ");
+const C250_ADDK="rabat alexandria lome cotonou rome prague athens lima panama amman karachi lahore hochiminh".split(" ");
+function c250Expand(r){const [id,n,c,lon,lat,m,top,flags,hub,iss]=r;const t=top.split(" ");const M=C250_MIND[t[0]]||C250_MIND.mgr;
+ return {id,n,c,lon,lat,m,top:t,hub,issues:iss.split("|"),mind:M[0],say:M[1],prep:M[2],uses:flags,added:2026};}
+C250_AF.forEach(r=>AF_CITIES.push(c250Expand(r)));
+C250_GL.forEach(r=>CITIES_GL.push(c250Expand(r)));
+AF_CITIES.concat(CITIES_GL).forEach(c=>{if(!c.uses)c.uses=C250_FLAGS[c.id]||"CT";let u=c.uses;if(C250_NOC.includes(c.id))u=u.replace("C","");if(C250_NOT.includes(c.id))u=u.replace("T","");if(C250_ADDK.includes(c.id)&&!u.includes("K"))u+="K";c.uses=u;});
+["Spain","Portugal","Italy","Austria","Czech Republic","Hungary","Poland","Sweden","Denmark","Norway","Finland","Greece","Luxembourg","Romania","Estonia","Malta","Latvia","Mexico","Colombia","Peru","Chile","Argentina","Panama","Costa Rica","Jamaica","Trinidad and Tobago","Barbados","Bahamas","Dominican Republic","Oman","Kuwait","Bahrain","Türkiye","Turkey","Jordan","Pakistan","Bangladesh","Sri Lanka","Nepal","Hong Kong","China","Japan","South Korea","Taiwan","Malaysia","Indonesia","Thailand","Philippines","Vietnam","Cambodia","Kazakhstan","Uzbekistan","Azerbaijan","Georgia","New Zealand","United States"].forEach(x=>GL_COUNTRIES.add(x));
+applyEdition();
+
+// Profession focus: which flag each profession uses
+const C250_PRO={consultant:"C",speaker:"S",mc:"S",coach:"K",mentor:"K",trainer:"T",facilitator:"T"};
+const C250_ALL=()=>AF_CITIES.concat(CITIES_GL);
+const c250Count=f=>C250_ALL().filter(c=>!f||(c.uses||"").includes(f)).length;
+const c250For=pro=>{const f=C250_PRO[pro];return C250_ALL().filter(c=>!f||(c.uses||"").includes(f));};
+const C250_N=C250_ALL().length;
 
 // ===== Pan-African languages: 26 interface languages =====
 // Tier 1: built-in menu translations (French, Arabic, Portuguese, Swahili) — beta, for native-speaker review.
@@ -2605,7 +2858,7 @@ V.lcan=()=>{const m=S.member&&S.member.via==="LCAN";
 
 // ---- ACN seminar · Accessing Consulting Assignments, Projects & Jobs · Tue 22 Dec 2026 ----
 V.seminar=()=>{const d=JC.done.seminar,zoom=JC.cfg&&JC.cfg.seminarZoom;
- const feat=[["Tenders, EOIs & consultancy jobs","World Bank, UN, government and corporate notices, with alerts","#opps"],["Opportunities by city","56 cities across Africa, the UK and global hubs","#cityopps"],["Industry intelligence","What is changing, who is buying and where budgets move","#industry"],["The rooms where buyers meet","Summits, forums and your own profession's events","#cityopps"],["Pipeline & pricing engine","Price your fees, build your pipeline, forecast income","#bizdev"],["Get found by clients","A free listing in Find a Consultant","#listme"]];
+ const feat=[["Tenders, EOIs & consultancy jobs","World Bank, UN, government and corporate notices, with alerts","#opps"],["Opportunities by city","250 cities across Africa, the UK and every major world hub","#cityopps"],["Industry intelligence","What is changing, who is buying and where budgets move","#industry"],["The rooms where buyers meet","Summits, forums and your own profession's events","#cityopps"],["Pipeline & pricing engine","Price your fees, build your pipeline, forecast income","#bizdev"],["Get found by clients","A free listing in Find a Consultant","#listme"]];
  return `<div class="card f50hero" data-keep><div class="f50grid"><div><div class="kicker">CONSULTANTS NETWORK · FREE LIVE SEMINAR · ON ZOOM</div>
   <h1 style="margin:.3rem 0 .6rem">Accessing Consulting Assignments, Projects &amp; Jobs</h1>
   <p class="lead"><b>Tuesday 22 December 2026 · 8:00 PM WAT · 7:00 PM UK</b></p>
@@ -2800,7 +3053,7 @@ let STG={tab:"radar",radar:null,msg:"",min:30,aud:"",talk:"",scout:null,smsg:"",
 const STG_STAGES=["Spotted","Pitched","Confirmed","Delivered","Follow-up"];
 const STG_HOME=["london","manchester","cardiff","birmingham","lagos","abuja","port harcourt","ibadan","accra","nairobi"];
 const STG_CAL=[["January","New-year outlooks and kick-offs · sales kick-offs · church fasting and prayer seasons"],["February","African Union Summit season · Safer Internet Day · Black History Month (US and Canada)"],["March","International Women's Day (8 March) · Women's History Month"],["April","Easter conventions · IMF and World Bank Spring Meetings"],["May","Africa Day (25 May) · Mental Health Awareness Week (UK) · graduation season begins"],["June","Mid-year strategy reviews · Father's Day services and men's gatherings"],["July","Youth camps and summer schools · half-year board reviews"],["August","International Youth Day (12 August) · church camp meetings and conventions"],["September","Back-to-business conference season · new university cohorts"],["October","Cybersecurity Awareness Month · Nigerian Economic Summit season · Black History Month (UK) · budget season"],["November","Global Entrepreneurship Week · Africa Coaching Week · year-end leadership retreats"],["December","Next-year outlooks · year-end church conventions and crossover services"]];
-const STG_SOURCES=[["Calls for speakers",[["Sessionize","https://sessionize.com/","Open calls for speakers worldwide"],["PaperCall","https://www.papercall.io/events","Open calls for proposals"],["Confs.tech CFPs","https://confs.tech/cfp","Tech conferences with open calls"],["TEDx events","https://www.ted.com/tedx/events","Upcoming TEDx events by city"]]],["Event directories",[["10times","https://10times.com/","Trade shows and conferences by city and industry"],["Eventbrite","https://www.eventbrite.co.uk/","Business, leadership and faith events"],["Events Radar","#events","DeoCoach's own harvest across 56 cities"]]],["Podcast guest matching",[["PodMatch","https://podmatch.com/","Matches guests with podcast hosts"],["MatchMaker.fm","https://www.matchmaker.fm/","Podcast guest marketplace"],["PodcastGuests.com","https://podcastguests.com/","Guest requests from hosts"]]],["Speaker bodies",[["Professional Speaking Association (UK)","https://www.thepsa.co.uk/","UK speakers' body, events and referrals"],["Global Speakers Federation","https://www.globalspeakersfederation.org/","Network of national speaker associations"]]],["Tenders that buy speaking",[["Opportunity Desk","#opps","Notices for training, facilitation and keynotes"],["UK Find a Tender","https://www.find-tender.service.gov.uk/","UK public contracts (search: leadership, training, keynote)"]]]];
+const STG_SOURCES=[["Calls for speakers",[["Sessionize","https://sessionize.com/","Open calls for speakers worldwide"],["PaperCall","https://www.papercall.io/events","Open calls for proposals"],["Confs.tech CFPs","https://confs.tech/cfp","Tech conferences with open calls"],["TEDx events","https://www.ted.com/tedx/events","Upcoming TEDx events by city"]]],["Event directories",[["10times","https://10times.com/","Trade shows and conferences by city and industry"],["Eventbrite","https://www.eventbrite.co.uk/","Business, leadership and faith events"],["Events Radar","#events","DeoCoach's own harvest across 250 cities"]]],["Podcast guest matching",[["PodMatch","https://podmatch.com/","Matches guests with podcast hosts"],["MatchMaker.fm","https://www.matchmaker.fm/","Podcast guest marketplace"],["PodcastGuests.com","https://podcastguests.com/","Guest requests from hosts"]]],["Speaker bodies",[["Professional Speaking Association (UK)","https://www.thepsa.co.uk/","UK speakers' body, events and referrals"],["Global Speakers Federation","https://www.globalspeakersfederation.org/","Network of national speaker associations"]]],["Tenders that buy speaking",[["Opportunity Desk","#opps","Notices for training, facilitation and keynotes"],["UK Find a Tender","https://www.find-tender.service.gov.uk/","UK public contracts (search: leadership, training, keynote)"]]]];
 
 const stgNorm=s=>` ${String(s||"").toLowerCase().replace(/[^a-z0-9&]+/g," ")} `;
 const stgHas=(tx,w)=>{w=String(w).trim().toLowerCase();return !!w&&(tx.includes(` ${w} `)||(w.length>4&&tx.includes(` ${w}`)));};
@@ -2850,7 +3103,7 @@ function stgCard(o){const inP=S.stg.pipe.some(c=>c.o.id===o.id),t=S.stg.talks[o.
   <div class="small" style="color:var(--gold2)">${t?"Best talk: "+esc(t.t)+" · ":""}${esc(DS_AUD.find(a=>a.k===o.aud).n)}</div><div class="small muted">${esc(o.why2.join(" · "))}</div>
   <div class="flex small" style="gap:12px;margin-top:6px"><a href="javascript:void 0" onclick="stgAdd(stgFind('${o.id}'))">${inP?"In pipeline":"+ Pipeline"}</a><a href="javascript:void 0" onclick="stgPitch('${o.id}')">Draft pitch</a>${o.url?`<a href="${esc(o.url)}" target="_blank" rel="noopener">Open ↗</a>`:""}<span class="muted">${esc(o.src)}</span></div></div></div>`;}
 
-V.stage=()=>{const T=S.stg.talks,tabs=[["radar","Radar"],["cities","By city · 56"],["scout","Scout a city"],["pipe",`Pipeline (${S.stg.pipe.length})`],["talks",`My talks (${T.length})`],["cal","Year calendar"],["brief","Room Brief"],["src","Sources"]];
+V.stage=()=>{const T=S.stg.talks,tabs=[["radar","Radar"],["cities","By city · 250"],["scout","Scout a city"],["pipe",`Pipeline (${S.stg.pipe.length})`],["talks",`My talks (${T.length})`],["cal","Year calendar"],["brief","Room Brief"],["src","Sources"]];
  if(STG.tab==="radar"&&STG.radar===null&&!STG.busy){STG.busy=true;setTimeout(()=>{STG.busy=false;stgRadar();},0);}
  const shown=(STG.radar||[]).filter(o=>o.fit>=STG.min&&(!STG.aud||o.aud===STG.aud)&&(STG.talk===""||String(o.talk)===STG.talk)),m=new Date().getMonth();
  let body="";
@@ -2888,7 +3141,7 @@ function stgPitchHTML(){return STG.pitch?`<div class="whoov coov" onclick="STG.p
 // David's own desk: deocoach.com/#stage-david loads his eight signature talks, bio and DeoSpeaks link.
 V["stage-david"]=()=>{if(!S.stg.talks.length){S.stg.talks=DS_TALKS.map(t=>({t:t.t,s:t.s,p:t.p,o:t.o,tags:t.tags}));S.stg.bio="I am a Master Futurist, executive coach and 14-time international bestselling author, CEO of Cyberfore Consulting and Principal Partner at Cubed Consulting. Recent stages include a keynote at the iREP International Documentary Film Festival and a workshop at IEEE NIGERCON 2026.";S.stg.link="https://www.deocoach.com/speaking";save();}setTimeout(()=>{location.hash="stage";},0);return `<div class="card"><p>Loading your talks…</p></div>`;};
 
-// ---------- Speaking Opportunities across 56 cities: the Opportunity Desk, for speakers ----------
+// ---------- Speaking Opportunities across 250 cities: the Opportunity Desk, for speakers ----------
 // The engine (api/intel.js ?task=speak, every 3 hours) sweeps one city at a time for calls for speakers, keynote and panel slots,
 // TEDx nominations, events that book speakers, and podcasts inviting guests; city harvests tagged for speakers join them.
 // Live scouts run by any speaker are saved back to the shared engine, so every city gets richer.
@@ -2914,13 +3167,19 @@ const SPO_OWN={speaker:"Speaking industry event",mc:"Events industry event",trai
 const SPO_OWNP={speaker:"speaking",mc:"events and hosting",trainer:"training and L&D",facilitator:"facilitation",coach:"coaching",mentor:"mentoring",consultant:"consulting"};
 const spoHowName=h=>h==="own"?SPO_OWN[SPO.pro]||"Industry event":spoSpeaking()?SPO_HOW[h]:({cfp:"Call for proposals",apply:"Apply to take part",invite:"Hires outside professionals",attend:"Industry event"})[h]||SPO_HOW[h];
 const SPO_HOME=["london","lagos","cardiff","manchester","abuja","birmingham","nairobi","accra"];
-const spoAll=()=>typeof AF_CITIES!=="undefined"&&typeof CITIES_GL!=="undefined"?AF_CITIES.concat(CITIES_GL):CITIES; // every city, whichever edition is on
+let SPO_REQ=null; // cities people asked the engine to learn
+const spoAll=()=>(typeof AF_CITIES!=="undefined"&&typeof CITIES_GL!=="undefined"?AF_CITIES.concat(CITIES_GL):CITIES).concat(SPO_REQ||[]); // every city, whichever edition is on, plus requested cities
+async function spoLoadReq(){if(SPO_REQ!==null)return;SPO_REQ=[];try{const r=await fetch("/api/intel?requested=1");const j=await r.json();SPO_REQ=(j.requested||[]).map(x=>({id:x.id,n:x.n,c:x.c,req:true,votes:x.votes,swept:x.swept,uses:"CSKT",top:[],issues:[],hub:"Requested by DeoCoach users; the engine is learning this city"}));render();}catch(e){}}
+async function spoRequestCity(){const n=(document.getElementById("rqcity")||{}).value||"",c=(document.getElementById("rqctry")||{}).value||"";SPO.rqmsg="Sending…";render();
+ try{const r=await fetch("/api/intel",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"requestcity",city:n,country:c})});const j=await r.json().catch(()=>({}));
+  SPO.rqmsg=!r.ok?(j.error||"Couldn't send that just now. Please try again."):j.already?n+" is already one of the 250 cities. Pick it from the list.":j.added?"Thank you. "+n+" is now in the engine's queue: it will be swept for opportunities within the next day, before the regular rotation.":"Thank you. Your vote for "+n+" has been added ("+j.votes+" requests).";SPO_REQ=null;spoLoadReq();}
+ catch(e){SPO.rqmsg="Couldn't send that just now. Please try again.";}render();}
 const spoCity=id=>spoAll().find(c=>c.id===id);
-function spoReg(c){const k=(c&&c.c)||"";if(k==="Nigeria")return"ng";if(["United Kingdom","Ireland"].includes(k))return"uk";if(["France","Netherlands","Germany","Switzerland","Belgium"].includes(k))return"eu";if(["United States","Canada"].includes(k))return"na";if(["United Arab Emirates","Saudi Arabia","Qatar"].includes(k))return"me";if(["India","Singapore","Australia"].includes(k))return"as";if(k==="Brazil")return"la";return"af";}
+function spoReg(c){const k=(c&&c.c)||"";if(c&&c.req&&c.reg)return c.reg;if(k==="Nigeria")return"ng";if(["United Kingdom","Ireland"].includes(k))return"uk";if(["France","Netherlands","Germany","Switzerland","Belgium","Spain","Portugal","Italy","Austria","Czech Republic","Hungary","Poland","Sweden","Denmark","Norway","Finland","Greece","Luxembourg","Romania","Estonia","Malta","Latvia"].includes(k))return"eu";if(["United States","Canada"].includes(k))return"na";if(["United Arab Emirates","Saudi Arabia","Qatar","Oman","Kuwait","Bahrain","Türkiye","Jordan"].includes(k))return"me";if(["India","Singapore","Australia","New Zealand","Pakistan","Bangladesh","Sri Lanka","Nepal","Hong Kong","China","Japan","South Korea","Taiwan","Malaysia","Indonesia","Thailand","Philippines","Vietnam","Cambodia","Kazakhstan","Uzbekistan","Azerbaijan","Georgia"].includes(k))return"as";if(["Brazil","Mexico","Colombia","Peru","Chile","Argentina","Panama","Costa Rica","Jamaica","Trinidad and Tobago","Barbados","Bahamas","Dominican Republic"].includes(k))return"la";return"af";}
 function spoMap(e){const c=spoCity(e.city)||{},tag=p=>((e.niches||[]).find(x=>String(x).startsWith(p))||"").slice(p.length),hows=(e.niches||[]).filter(x=>String(x).startsWith("how:")).map(x=>x.slice(4)),own=hows.includes("own");
  const how=hows.find(x=>x!=="own")||(own?"own":"")||(/\bmc\b|emcee|master of ceremon|compere|compère|host(ed)? by|moderator/i.test(`${e.name} ${e.audience||""}`)?"mc":"")||(/speaker|keynote|call for|cfp|panel|podcast|tedx/i.test(`${e.name} ${e.audience||""}`)?"invite":"");
  return {own,id:"sp"+e.id,kind:"event",src:e.kind==="speak"?"Speaking engine":e.kind==="crowd"?"Found by a speaker's scout":"DeoCoach intelligence",title:e.name,city:c.n||"",cid:e.city,country:c.c||"",start:e.start_date,deadline:tag("dl:"),how,url:e.url||"",audience:e.audience||"",why:how?"call for speakers "+(SPO_HOW[how]||""):"",mag:e.mag,org:e.venue||""};}
-async function spoLoad(){SPO.items=[];SPO.msg="Loading "+spoFor()[2]+" opportunities across 56 cities…";render();
+async function spoLoad(){SPO.items=[];SPO.msg="Loading "+spoFor()[2]+" opportunities across "+C250_N+" cities…";render();
  try{const r=await fetch("/api/intel?pro="+SPO.pro);const j=await r.json();if(!r.ok)throw 0;SPO.engine=j.engine||null;SPO.items=(j.items||[]).filter(e=>e.name&&e.kind!=="date_update"&&spoCity(e.city)).map(spoMap).map(stgScore);SPO.msg="";}
  catch(e){SPO.items=[];SPO.msg="Speaking opportunities load when DeoCoach runs on its own site.";}render();}
 function spoShown(list){const q=stgNorm(SPO.q).trim(),soon=Date.now()+30*864e5;
@@ -2964,23 +3223,38 @@ function spoHTML(){if(SPO.items===null)setTimeout(spoLoad,0);
    <h3>From the engine (${list.length})</h3>${list.map(spoCard).join("")||`<p class="muted">Nothing on file for ${esc(c.n)} yet with these filters. Run a live scout: what it finds is kept for every speaker.</p>`}
    ${SPO.tmsg[cid]?`<p class="small muted">${esc(SPO.tmsg[cid])}</p>`:""}${(tn||[]).length?`<h3>Tenders, EOIs and jobs that buy speaking and facilitation</h3>${tn.map(spoCard).join("")}`:""}`;}
  const byC={};shown.forEach(o=>{(byC[o.cid]=byC[o.cid]||[]).push(o);});
- const cities=spoAll().filter(c=>!SPO.reg||spoReg(c)===SPO.reg).map(c=>({c,n:(byC[c.id]||[]).length,top:(byC[c.id]||[])[0],h:SPO_HOME.indexOf(c.id)})).sort((a,b)=>(b.n-a.n)||((a.h<0?99:a.h)-(b.h<0?99:b.h))||a.c.n.localeCompare(b.c.n));
+ spoLoadReq();const foc=C250_PRO[SPO.pro]||"";const cities=spoAll().filter(c=>!SPO.reg||spoReg(c)===SPO.reg).filter(c=>SPO.scope==="all"||c.req||!foc||(c.uses||"").includes(foc)).map(c=>({c,n:(byC[c.id]||[]).length,top:(byC[c.id]||[])[0],h:SPO_HOME.indexOf(c.id)})).sort((a,b)=>(b.n-a.n)||((a.h<0?99:a.h)-(b.h<0?99:b.h))||a.c.n.localeCompare(b.c.n));
  const bod=SPO.show==="own"?spoBodies():[];
- return `${filt}${engine}${SPO.msg?`<p class="small muted">${esc(SPO.msg)}</p>`:""}${bod.length?`<h3 style="margin-top:6px">The ${esc(SPO_OWNP[SPO.pro]||"")} profession's own bodies and conferences</h3><div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-bottom:14px">${bod.map(spoBodyCard).join("")}</div><p class="small"><a href="#bodies">Open the Professional Bodies Map ▸</a></p><h3>In the cities</h3>`:""}
+ return `${filt}${spoScopeBar(cities.length)}${engine}${SPO.msg?`<p class="small muted">${esc(SPO.msg)}</p>`:""}${bod.length?`<h3 style="margin-top:6px">The ${esc(SPO_OWNP[SPO.pro]||"")} profession's own bodies and conferences</h3><div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-bottom:14px">${bod.map(spoBodyCard).join("")}</div><p class="small"><a href="#bodies">Open the Professional Bodies Map ▸</a></p><h3>In the cities</h3>`:""}
   <div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">${cities.map(x=>`<a class="card" href="javascript:void 0" onclick="SPO.city='${x.c.id}';render();scrollTo(0,0)" style="padding:12px;margin:0;display:block;text-decoration:none">
    <div class="flex" style="justify-content:space-between;align-items:baseline"><b>${esc(x.c.n)}</b><span style="font-family:var(--fontH);font-size:1.3rem;color:var(--gold2)">${x.n}</span></div>
-   <div class="small muted">${esc(x.c.c)}</div>${x.top?`<div class="small" style="margin-top:6px">${esc(x.top.title.slice(0,70))}</div>`:`<div class="small muted" style="margin-top:6px">Scout this city ▸</div>`}</a>`).join("")}</div>
+   <div class="small muted">${esc(x.c.c)}${x.c.req?` · <span style="color:var(--gold2)">Requested${x.c.votes>1?" ×"+x.c.votes:""} · ${x.c.swept?"learning":"queued"}</span>`:""}</div>${x.top?`<div class="small" style="margin-top:6px">${esc(x.top.title.slice(0,70))}</div>`:`<div class="small muted" style="margin-top:6px">Scout this city ▸</div>`}</a>`).join("")}</div>
+  ${spoScopeHTML()}${spoRequestHTML()}
   <h3 style="margin-top:18px">Best fits across all cities</h3>${shown.slice(0,15).map(spoCard).join("")||`<p class="muted">${SPO.items&&!SPO.msg?"Nothing matches these filters yet.":""}</p>`}
   <div class="card" style="margin-top:16px"><h2>Speaking alerts by email</h2><p class="small">New calls for speakers, keynote slots, podcasts and tenders in the countries you choose. This replaces any earlier DeoCoach alert for the same email.</p>
    <div class="grid g3"><div><label>Email</label><input id="spoem" type="email" value="${esc((S.alerts||{}).email||"")}"></div><div><label>Countries (up to 5)</label><select id="spocs" multiple size="5">${[...new Set(spoAll().map(c=>c.c))].sort().map(k=>`<option ${((S.alerts||{}).countries||["United Kingdom","Nigeria"]).includes(k)?"selected":""}>${esc(k)}</option>`).join("")}</select></div>
    <div><label>How often</label><select id="spocd"><option value="daily">Daily</option><option value="weekly" ${(S.alerts||{}).cadence==="weekly"?"selected":""}>Weekly (Mondays)</option></select></div></div>
    <label class="flex small" style="text-transform:none;margin-top:10px"><input type="checkbox" id="spook"> I agree to receive speaking-opportunity emails from DeoCoach and can unsubscribe at any time.</label>
    <button class="btn" style="margin-top:8px" onclick="spoAlerts()">Switch on speaking alerts</button>${SPO.amsg?`<p class="small">${esc(SPO.amsg)}</p>`:""}</div>`;}
-function spoPage(){const F=spoFor(),sp=spoSpeaking();return `<div class="card"><div class="kicker">OPPORTUNITIES BY CITY · 56 CITIES · FOR ${esc(F[1].toUpperCase())}</div><h1 style="margin:.3rem 0">${sp?"Every stage worth pitching, city by city":"Every room worth being in, city by city"}</h1>
+function spoPage(){const F=spoFor(),sp=spoSpeaking();return `<div class="card"><div class="kicker">OPPORTUNITIES BY CITY · ${C250_N} CITIES · ${c250For(SPO.pro).length} FOCUS CITIES FOR ${esc(F[1].toUpperCase())}</div><h1 style="margin:.3rem 0">${sp?"Every stage worth pitching, city by city":"Every room worth being in, city by city"}</h1>
  <p class="lead">${SPO.pro==="mc"?"Conferences, galas, awards nights, launches and conventions looking for an MC, host or moderator":sp?"Calls for speakers, keynote and panel slots, TEDx nominations, events that book speakers and podcasts inviting guests":"Industry events, conferences, calls for proposals and programmes that hire "+esc(F[1].toLowerCase())}, plus tenders that pay for the work: gathered across Africa, the UK and the world's hubs, the same way the Opportunity Desk gathers consulting work. Open a city, scout it live, add what fits to your pipeline and draft the pitch.</p>
  <div class="seg cochips" role="group" aria-label="For" style="margin:6px 0 10px">${SPO_FOR.map(([k,n])=>`<button class="${SPO.pro===k?"on":""}" onclick="spoSetPro('${k}')">${n}</button>`).join("")}</div>
  <div class="seg cochips" role="group" aria-label="Show" style="margin:0 0 10px">${[["","Everything"],["work","Work to win"],["own",`Our own ${SPO_OWNP[SPO.pro]||""} industry events`]].map(([k,n])=>`<button class="${SPO.show===k?"on":""}" onclick="SPO.show='${k}';render()">${n}</button>`).join("")}</div>
  <div class="flex" style="gap:10px;flex-wrap:wrap"><a class="btn ghost sm" href="#stage">Stage Desk ▸</a><a class="btn ghost sm" href="#opps">Opportunity Desk (tenders and jobs) ▸</a><a class="btn ghost sm" href="#events">Events Radar ▸</a><a class="btn ghost sm" href="${SPO.pro==="mc"?"#listmc":sp?"#listspeaker":"#listme"}">List yourself free ▸</a></div></div>${spoHTML()}${stgPitchHTML()}`;}
+// ---------- The 250: optimal city coverage per profession ----------
+const C250_WHY=[["C","Consultants","Professional-services hubs, plus the donor and government capitals where World Bank, UN, AfDB and public tenders are let.","~200"],
+ ["S","Speakers & MCs","Conference, summit and corporate-event cities, where calls for speakers and MC bookings concentrate.","~150"],
+ ["K","Coaches & mentors","Head-office and high-income professional cities, where individuals and HR budgets buy coaching.","~150"],
+ ["T","Trainers & facilitators","Capitals, donor hubs and corporate cities, where capacity-building and L&D programmes are bought.","~170"]];
+function spoScopeBar(n){const f=C250_PRO[SPO.pro]||"",F=spoFor();if(!f)return"";return `<div class="seg cochips" role="group" aria-label="Cities" style="margin:0 0 10px">${[["",`${F[1]}' focus cities (${c250Count(f)})`],["all",`All ${C250_N} cities`]].map(([k,t])=>`<button class="${(SPO.scope||"")===k?"on":""}" onclick="SPO.scope='${k}';render()">${esc(t)}</button>`).join("")}<span class="small muted" style="align-self:center;margin-left:8px">${n} shown</span></div>`;}
+function spoScopeHTML(){return `<details class="card" data-keep style="margin-top:16px"><summary><b>Why ${C250_N} cities, and why these?</b> <span class="small muted">Optimal coverage, profession by profession</span></summary>
+ <p class="small">DeoCoach watches ${C250_N} cities: the cities where paid work for professionals actually concentrates. Rankings of global business cities (GaWC's alpha, beta and gamma world cities, Kearney's Global Cities Index and ICCA's conference-city rankings) all point to roughly 150 to 200 cities that matter for professional services worldwide. We added the African capitals and growth cities those rankings under-count, because that is where much of our users' work is.</p>
+ <div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${C250_WHY.map(([f,n,w,t])=>`<div class="card" style="margin:0;padding:12px"><div class="flex" style="justify-content:space-between;align-items:baseline"><b>${n}</b><span style="font-family:var(--fontH);font-size:1.4rem;color:var(--gold2)">${c250Count(f)}</span></div><div class="small">${w}</div></div>`).join("")}</div>
+ <p class="small" style="margin-top:10px"><b>Geographic spread:</b> ${["af","ng","uk","eu","na","me","as","la"].map(r=>{const k=C250_ALL().filter(c=>spoReg(c)===r).length;return `${({af:"Rest of Africa",ng:"Nigeria",uk:"UK & Ireland",eu:"Europe",na:"North America",me:"Middle East",as:"Asia & Pacific",la:"Latin America & Caribbean"})[r]} ${k}`;}).join(" · ")}.</p>
+ <p class="small"><b>Why some cities are left out:</b> places where conflict or insecurity makes travel and contracting unsafe, and smaller towns where too little paid work is advertised for the engine to find reliably. Coverage beyond about 250 cities adds little; depth in each city matters more.</p>
+ <p class="small"><b>The engine still learns:</b> request any city below. It jumps the queue, is swept for opportunities within a day, and stays in the rotation for everyone.</p></details>`;}
+function spoRequestHTML(){return `<div class="card" style="margin-top:12px"><h3 style="margin-top:0">Need a city that isn't here?</h3><p class="small">Ask the engine to learn it. Requested cities are swept first, then stay in the rotation, and every request for the same city moves it up.</p>
+ <div class="flex" style="gap:10px;flex-wrap:wrap;align-items:flex-end"><label class="small">City<input id="rqcity" placeholder="e.g. Ouagadougou"></label><label class="small">Country<input id="rqctry" placeholder="e.g. Burkina Faso"></label><button class="btn sm" onclick="spoRequestCity()">Request this city ▸</button></div>${SPO.rqmsg?`<p class="small" style="margin-top:8px">${esc(SPO.rqmsg)}</p>`:""}</div>`;}
 V.cityopps=()=>{if(!SPO._chose){const k=(S.pros||[])[0];if(k&&SPO_FOR.some(f=>f[0]===k))SPO.pro=k;}return spoPage();};
 V.speakopps=()=>{if(!SPO._chose&&!spoSpeaking())SPO.pro="speaker";return spoPage();};
 
@@ -2988,20 +3262,20 @@ V.speakopps=()=>{if(!SPO._chose&&!spoSpeaking())SPO.pro="speaker";return spoPage
 // Each lists what DeoCoach does for that profession, shows live opportunity counts, and starts them with DeoCoach set up for their work.
 const LAND={counts:{},own:{},items:{}};
 const LAND_PAGES={
- mc:{n:"MCs & Hosts",low:"MCs and hosts",one:"MC",kick:"FOR MCs, COMPÈRES, HOSTS & MODERATORS",h:"Be the voice every great event books first.",lead:"DeoCoach finds the conferences, galas, awards nights, launches and conventions that need an MC, host or moderator, across 56 cities, and helps you pitch, prepare and get booked all year round.",list:"#listmc",
+ mc:{n:"MCs & Hosts",low:"MCs and hosts",one:"MC",kick:"FOR MCs, COMPÈRES, HOSTS & MODERATORS",h:"Be the voice every great event books first.",lead:"DeoCoach finds the conferences, galas, awards nights, launches and conventions that need an MC, host or moderator, across 250 cities, and helps you pitch, prepare and get booked all year round.",list:"#listmc",
   b:[["Events that need an MC","The engine searches city by city for galas, summits, awards and launches looking for an MC, host or moderator.","#cityopps"],["Be found by planners","A free listing in Find an MC: event planners, companies, churches and government teams search by country, language and event type.","#listmc"],["Your Stage Desk","Keep your formats, track every enquiry in a pipeline, draft pitches in seconds and get a Room Brief before each event.","#stage"],["Read the room before you arrive","City Minds & Culture tells you what people in each city care about, how to address them and what to avoid.","#minds"],["Price with confidence","Value & Pricing and Capability to Income turn your hosting into clear packages and a yearly income plan.","#dvprice"],["Opportunities by email","Daily or weekly alerts with new MC and hosting calls in the countries you choose.","#cityopps"]]},
- trainer:{n:"Trainers",one:"trainer",kick:"FOR TRAINERS & LEARNING PROFESSIONALS",h:"Fill your training calendar a year ahead.",lead:"DeoCoach finds the learning and development conferences, training tenders and capacity-building programmes that hire outside trainers, across 56 cities, and helps you turn your courses into income.",list:"#listme",
-  b:[["Training tenders and calls","Government, donor and corporate tenders for training and capacity building, plus calls for trainers and workshop leaders.","#opps"],["L&D and HR events by city","CIPD, ATD, SHRM-style conferences and HR summits in 56 cities, gathered for you by the industry engine.","#cityopps"],["Be found by buyers","A free listing so HR teams and programme managers can find you by country, speciality and language.","#listme"],["Where training is going","Niche Radar and the Horizon Atlas show which skills will be in demand in each city over 10 years.","#niches"],["Turn courses into income","Capability to Income, Value & Pricing and the Budget & Pipeline Engine give you packages, prices and a yearly plan.","#income"],["Templates that save hours","Working Templates for proposals, training needs analysis, evaluation and follow-up.","#templates"]]},
- facilitator:{n:"Facilitators",one:"facilitator",kick:"FOR FACILITATORS",h:"Get into the rooms where decisions are made.",lead:"DeoCoach finds the strategy retreats, design sessions, facilitation conferences and programmes that hire facilitators, across 56 cities, and gives you the methods and city insight to lead them well.",list:"#listme",
+ trainer:{n:"Trainers",one:"trainer",kick:"FOR TRAINERS & LEARNING PROFESSIONALS",h:"Fill your training calendar a year ahead.",lead:"DeoCoach finds the learning and development conferences, training tenders and capacity-building programmes that hire outside trainers, across 250 cities, and helps you turn your courses into income.",list:"#listme",
+  b:[["Training tenders and calls","Government, donor and corporate tenders for training and capacity building, plus calls for trainers and workshop leaders.","#opps"],["L&D and HR events by city","CIPD, ATD, SHRM-style conferences and HR summits in 250 cities, gathered for you by the industry engine.","#cityopps"],["Be found by buyers","A free listing so HR teams and programme managers can find you by country, speciality and language.","#listme"],["Where training is going","Niche Radar and the Horizon Atlas show which skills will be in demand in each city over 10 years.","#niches"],["Turn courses into income","Capability to Income, Value & Pricing and the Budget & Pipeline Engine give you packages, prices and a yearly plan.","#income"],["Templates that save hours","Working Templates for proposals, training needs analysis, evaluation and follow-up.","#templates"]]},
+ facilitator:{n:"Facilitators",one:"facilitator",kick:"FOR FACILITATORS",h:"Get into the rooms where decisions are made.",lead:"DeoCoach finds the strategy retreats, design sessions, facilitation conferences and programmes that hire facilitators, across 250 cities, and gives you the methods and city insight to lead them well.",list:"#listme",
   b:[["Calls for facilitators","Retreats, convenings, innovation events and programmes that need a facilitator, searched city by city.","#cityopps"],["Tenders and EOIs","Donor, government and corporate tenders that pay for facilitation and workshop design.","#opps"],["A methods library","The Methodology Atlas and Strategic Interaction tools for designing sessions that move groups to decisions.","#methods"],["Know the culture","City Minds & Culture on how decisions are made, how hierarchy works and how to speak in each city.","#minds"],["Professional bodies","The Professional Bodies Map shows IAF and the other bodies, their conferences and how to get on the programme.","#bodies"],["Be found","A free listing in the directory, searchable by country, speciality and language.","#listme"]]},
- consultant:{n:"Consultants",one:"consultant",kick:"FOR CONSULTANTS & ADVISERS",h:"See the work before it is advertised.",lead:"DeoCoach brings together tenders, EOIs, consultancy jobs, industry intelligence and the summits where consultants win work, across 56 cities, so your pipeline stays full.",list:"#listme",
-  b:[["Tenders, EOIs and jobs","World Bank, UN, government and corporate consultancy notices by country and keyword, with alerts.","#opps"],["Industry intelligence","Live briefs on each industry: what is changing, who is buying and where the budgets are.","#industry"],["The rooms to be in","Investment, sector and policy summits in 56 cities, where consultants meet buyers.","#cityopps"],["The future of trade","Where cross-border work is going, and how to position for it.","#trade"],["Pipeline and pricing","The Budget & Pipeline Engine and Value & Pricing for proposals, fees and forecasts.","#bizdev"],["Be found","A free listing in Find a Coach or Consultant, searchable by country, service and language.","#listme"]]},
- coach:{n:"Coaches",one:"coach",kick:"FOR COACHES",h:"See where coaching is going, and get there first.",lead:"DeoCoach helps coaches find clients, conferences and programmes across 56 cities, understand each market, build a strong brand and turn their practice into a business that grows.",list:"#listme",
+ consultant:{n:"Consultants",one:"consultant",kick:"FOR CONSULTANTS & ADVISERS",h:"See the work before it is advertised.",lead:"DeoCoach brings together tenders, EOIs, consultancy jobs, industry intelligence and the summits where consultants win work, across 250 cities, so your pipeline stays full.",list:"#listme",
+  b:[["Tenders, EOIs and jobs","World Bank, UN, government and corporate consultancy notices by country and keyword, with alerts.","#opps"],["Industry intelligence","Live briefs on each industry: what is changing, who is buying and where the budgets are.","#industry"],["The rooms to be in","Investment, sector and policy summits in 250 cities, where consultants meet buyers.","#cityopps"],["The future of trade","Where cross-border work is going, and how to position for it.","#trade"],["Pipeline and pricing","The Budget & Pipeline Engine and Value & Pricing for proposals, fees and forecasts.","#bizdev"],["Be found","A free listing in Find a Coach or Consultant, searchable by country, service and language.","#listme"]]},
+ coach:{n:"Coaches",one:"coach",kick:"FOR COACHES",h:"See where coaching is going, and get there first.",lead:"DeoCoach helps coaches find clients, conferences and programmes across 250 cities, understand each market, build a strong brand and turn their practice into a business that grows.",list:"#listme",
   b:[["Coaching events and calls","ICF, EMCC and Association for Coaching events, HR and leadership summits, and programmes that hire coaches.","#cityopps"],["Know your signature","Coach Signature and the Competency Ladder show your strengths and the next level for your practice.","#signature"],["Where coaching is going","Niche Radar and the Horizon Atlas show the coaching niches rising in each city over 10 years.","#niches"],["Run your practice","Client workspaces, the Client Toolkit and the Supervisor Desk keep your coaching organised and supervised.","#clients"],["Grow your income","Capability to Income, Value & Pricing and Brand Compass turn your coaching into a business.","#income"],["Be found","A free listing in Find a Coach, searchable by country, speciality and language.","#listme"]]},
- mentor:{n:"Mentors",one:"mentor",kick:"FOR MENTORS",h:"Mentor where it matters most.",lead:"DeoCoach finds accelerator and incubator mentor calls, mentoring programmes and founder and youth summits that recruit mentors, across 56 cities.",list:"#listme",
+ mentor:{n:"Mentors",one:"mentor",kick:"FOR MENTORS",h:"Mentor where it matters most.",lead:"DeoCoach finds accelerator and incubator mentor calls, mentoring programmes and founder and youth summits that recruit mentors, across 250 cities.",list:"#listme",
   b:[["Mentor calls","Accelerators, incubators, foundations and companies recruiting mentors, searched city by city.","#cityopps"],["Programmes and bodies","The Professional Bodies Map shows mentoring networks and how to join their programmes.","#bodies"],["Know the next generation","City Minds & Culture on what young people and founders in each city care about.","#minds"],["Templates","Working Templates for mentoring agreements, session plans and progress reviews.","#templates"],["Opportunities by email","Alerts with new mentor calls in the countries you choose.","#cityopps"],["Be found","A free listing in the directory, searchable by country, speciality and language.","#listme"]]},
- speaker:{n:"Speakers",one:"speaker",kick:"FOR SPEAKERS",h:"Get booked on the stages that matter, all year round.",lead:"DeoCoach finds calls for speakers, keynote and panel slots, TEDx nominations and podcasts inviting guests across 56 cities, scores them against your talks and helps you pitch and prepare.",list:"#listspeaker",
-  b:[["Speaking opportunities","Calls for speakers, keynote slots and podcasts in 56 cities, gathered every three hours.","#speakopps"],["Your Stage Desk","Your talks, a Radar scored for fit, a pitch pipeline, AI pitch drafts, a year calendar and Room Briefs.","#stage"],["Be found by organisers","A free listing in Find a Speaker, searchable by topic, country and language.","#listspeaker"],["Know the audience","City Minds & Culture on what each city cares about and how to speak to it.","#minds"],["Price your talks","Value & Pricing and Capability to Income for fees and packages.","#dvprice"],["Opportunities by email","Alerts with new calls for speakers in the countries you choose.","#speakopps"]]}
+ speaker:{n:"Speakers",one:"speaker",kick:"FOR SPEAKERS",h:"Get booked on the stages that matter, all year round.",lead:"DeoCoach finds calls for speakers, keynote and panel slots, TEDx nominations and podcasts inviting guests across 250 cities, scores them against your talks and helps you pitch and prepare.",list:"#listspeaker",
+  b:[["Speaking opportunities","Calls for speakers, keynote slots and podcasts in 250 cities, gathered every three hours.","#speakopps"],["Your Stage Desk","Your talks, a Radar scored for fit, a pitch pipeline, AI pitch drafts, a year calendar and Room Briefs.","#stage"],["Be found by organisers","A free listing in Find a Speaker, searchable by topic, country and language.","#listspeaker"],["Know the audience","City Minds & Culture on what each city cares about and how to speak to it.","#minds"],["Price your talks","Value & Pricing and Capability to Income for fees and packages.","#dvprice"],["Opportunities by email","Alerts with new calls for speakers in the countries you choose.","#speakopps"]]}
 };
 function landStart(k){S.pros=[k].concat((S.pros||[]).filter(x=>x!==k&&x!=="coach")).slice(0,3);save();if(typeof SPO!=="undefined"){SPO.pro=k;SPO._chose=1;SPO.items=null;}location.hash=k==="speaker"?"#speakopps":"#cityopps";}
 async function landCount(k){if(LAND.counts[k]!==undefined)return;LAND.counts[k]=null;try{const r=await fetch("/api/intel?pro="+k);const j=await r.json();if(!r.ok)throw 0;const it=(j.items||[]).filter(e=>e.kind!=="date_update");LAND.counts[k]={n:it.length,c:new Set(it.map(e=>e.city)).size};LAND.items[k]=it;LAND.own[k]=it.filter(e=>(e.niches||[]).includes("how:own")).slice(0,6);}catch(e){LAND.counts[k]=false;}render();}
@@ -3019,7 +3293,7 @@ Object.keys(LAND_PAGES).forEach(k=>{V["for-"+k]=()=>landPage(k);});
 const LP_COPY={
  mc:{acc:"#E8A33D",acc2:"#C2185B",ic:"❂",you:"You, the MC",
   hero:"The best events in the world are looking for a voice. Make sure it is yours.",
-  sub:"DeoCoach is the opportunity engine for MCs, compères, hosts and moderators. It watches 56 cities for the galas, summits, awards nights, launches and conventions that need someone to hold the room — and helps you pitch, prepare and get booked.",
+  sub:"DeoCoach is the opportunity engine for MCs, compères, hosts and moderators. It watches 250 cities for the galas, summits, awards nights, launches and conventions that need someone to hold the room — and helps you pitch, prepare and get booked.",
   pain:["Most MC work is never advertised. It goes to whoever the planner remembers first.","You find out about the big gala after the host has been chosen.","Every booking starts from zero: a new audience, a new culture, a new brief."],
   promise:"Imagine opening one page and seeing every summit, awards night and launch in your cities that needs a host — months ahead, with the organiser's link, the audience and the best time to pitch. Imagine walking into every room already knowing who is in it, what they care about and how they like to be addressed. That is what DeoCoach does for MCs.",
   orbit1:["Galas & awards","Conferences","Launches","Panels to moderate","Church conventions","Government events"],
@@ -3028,7 +3302,7 @@ const LP_COPY={
   final:"Your voice deserves bigger rooms. Let DeoCoach find them."},
  trainer:{acc:"#1FA3A3",acc2:"#7FD4C1",ic:"▲",you:"You, the trainer",
   hero:"Stop waiting for the next training contract. See them coming a year ahead.",
-  sub:"DeoCoach is the opportunity engine for trainers and learning professionals. It brings together training tenders, calls for trainers, capacity-building programmes and the L&D conferences of your own industry, across 56 cities — and helps you turn your courses into a full calendar.",
+  sub:"DeoCoach is the opportunity engine for trainers and learning professionals. It brings together training tenders, calls for trainers, capacity-building programmes and the L&D conferences of your own industry, across 250 cities — and helps you turn your courses into a full calendar.",
   pain:["The best training contracts are buried in tender portals you never have time to check.","Your calendar is full one quarter and empty the next.","Buyers compare you on price because they cannot see your value."],
   promise:"Imagine a single place that shows you the government, donor and corporate training tenders in your countries, the companies building academies, and the L&D conferences where buyers gather — with deadlines, links and a fit score. Imagine walking into every proposal with the right price, the right package and the evidence of impact. That is DeoCoach for trainers.",
   orbit1:["Training tenders","Calls for trainers","Capacity-building","Corporate academies","HR summits","L&D conferences"],
@@ -3037,16 +3311,16 @@ const LP_COPY={
   final:"Fill your training calendar with the work you are best at."},
  facilitator:{acc:"#8E6CE0",acc2:"#C9B6FF",ic:"◎",you:"You, the facilitator",
   hero:"The decisions that shape organisations happen in rooms. Be the one leading them.",
-  sub:"DeoCoach is the opportunity engine for facilitators. It finds the strategy retreats, design sessions, convenings and programmes that need a facilitator across 56 cities, gives you a library of methods to run them, and tells you how decisions are made in each culture.",
+  sub:"DeoCoach is the opportunity engine for facilitators. It finds the strategy retreats, design sessions, convenings and programmes that need a facilitator across 250 cities, gives you a library of methods to run them, and tells you how decisions are made in each culture.",
   pain:["Facilitation work arrives by word of mouth — so it arrives unevenly.","Every new client, sector and country has different rules for how groups decide.","It is hard to prove what a great session was worth."],
   promise:"Imagine seeing the retreats, convenings and multi-country programmes that need a facilitator before they are filled — and the tenders that pay for workshop design. Imagine opening a method that fits the moment and a city brief that tells you how hierarchy, consensus and conflict work in that room. That is DeoCoach for facilitators.",
   orbit1:["Strategy retreats","Calls for facilitators","Design sprints","Donor convenings","Tenders & EOIs","IAF & OD events"],
-  steps:[["Tell DeoCoach you facilitate","Choose Facilitator, your methods and the regions you serve."],["The engine searches for you","Calls, retreats, convenings and facilitation tenders are gathered across 56 cities."],["Design, lead, prove value","Pick methods from the Methodology Atlas, read the culture, and show the value with DeoValue."]],
+  steps:[["Tell DeoCoach you facilitate","Choose Facilitator, your methods and the regions you serve."],["The engine searches for you","Calls, retreats, convenings and facilitation tenders are gathered across 250 cities."],["Design, lead, prove value","Pick methods from the Methodology Atlas, read the culture, and show the value with DeoValue."]],
   outcomes:["A pipeline of retreats, convenings and programmes that need a facilitator","A methods library for every kind of session","A culture brief for each city: how groups decide and how to speak","Your own industry's events — IAF, INIFAC, OD Network and more","A free listing so organisations can find you by speciality and language"],
   final:"Lead the rooms where the future gets decided."},
  consultant:{acc:"#3D7BE8",acc2:"#9CC2FF",ic:"⬡",you:"You, the consultant",
   hero:"See the work before it is advertised — and be ready when it is.",
-  sub:"DeoCoach is the opportunity engine for consultants and advisers. It brings together tenders, EOIs and consultancy jobs, live industry intelligence and the summits where buyers meet consultants, across 56 cities — so your pipeline never runs dry.",
+  sub:"DeoCoach is the opportunity engine for consultants and advisers. It brings together tenders, EOIs and consultancy jobs, live industry intelligence and the summits where buyers meet consultants, across 250 cities — so your pipeline never runs dry.",
   pain:["Tenders are scattered across dozens of portals, each with its own deadline.","By the time a project is advertised, someone has often shaped it already.","Feast and famine: the pipeline is either overflowing or empty."],
   promise:"Imagine one desk that pulls the World Bank, UN, government and corporate notices for your countries and keywords, briefs you on what is changing in each industry and shows you the investment and sector summits where the buyers will be. Imagine knowing where the budgets are moving before the terms of reference are written. That is DeoCoach for consultants.",
   orbit1:["Tenders & EOIs","Consultancy jobs","Industry briefs","Sector summits","Donor programmes","Consulting events"],
@@ -3055,25 +3329,25 @@ const LP_COPY={
   final:"Keep your pipeline full of the work that fits you."},
  coach:{acc:"#E0B24A",acc2:"#FFE3A1",ic:"✦",you:"You, the coach",
   hero:"See where coaching is going — and get there first.",
-  sub:"DeoCoach is the opportunity engine and practice companion for coaches. It shows you where coaching demand is rising across 56 cities, finds the events and programmes that hire coaches, and helps you build a practice — and an income — that grows every year.",
+  sub:"DeoCoach is the opportunity engine and practice companion for coaches. It shows you where coaching demand is rising across 250 cities, finds the events and programmes that hire coaches, and helps you build a practice — and an income — that grows every year.",
   pain:["Great coaches stay hidden because they do not know where their clients gather.","It is hard to choose a niche when you cannot see where demand is going.","Running the practice — clients, notes, pricing, brand — eats the time for coaching."],
   promise:"Imagine seeing which coaching niches are rising in each city over the next ten years, and the HR summits, leadership forums and programmes where those clients gather. Imagine knowing your coaching signature, your next level, your price and your plan — and having your clients organised in one place. That is DeoCoach for coaches.",
   orbit1:["Leadership summits","Programmes hiring coaches","HR & people events","Corporate buyers","ICF & EMCC events","Founders & youth"],
-  steps:[["Tell DeoCoach you coach","Choose Coach, your niche and your cities — or let Niche Radar suggest one."],["The engine searches for you","Events, programmes and buyers are gathered across 56 cities, and your briefing arrives daily."],["Grow your practice","Use Coach Signature, Client workspaces, Value & Pricing and Brand Compass to grow."]],
+  steps:[["Tell DeoCoach you coach","Choose Coach, your niche and your cities — or let Niche Radar suggest one."],["The engine searches for you","Events, programmes and buyers are gathered across 250 cities, and your briefing arrives daily."],["Grow your practice","Use Coach Signature, Client workspaces, Value & Pricing and Brand Compass to grow."]],
   outcomes:["A clear niche, backed by where demand is rising in your cities","The events and programmes where your clients and buyers gather","Your coaching signature and the next level on the Competency Ladder","Your clients, sessions and supervision organised in one place","Prices, packages and a brand that match the coach you are becoming"],
   final:"Become the coach your future clients are already looking for."},
  mentor:{acc:"#3FAE6A",acc2:"#A8E6B8",ic:"☯",you:"You, the mentor",
   hero:"Your experience can change a life. Let DeoCoach show you where it is needed most.",
-  sub:"DeoCoach finds the accelerator and incubator mentor calls, mentoring programmes and founder and youth summits that are looking for mentors across 56 cities — and helps you mentor well.",
+  sub:"DeoCoach finds the accelerator and incubator mentor calls, mentoring programmes and founder and youth summits that are looking for mentors across 250 cities — and helps you mentor well.",
   pain:["Mentor calls close quietly, and you hear about them too late.","It is hard to know which programmes are worth your time.","Mentoring across cultures and generations needs preparation few people get."],
   promise:"Imagine a single page that shows every accelerator, foundation and programme recruiting mentors in your cities, with deadlines and links — and a brief on what founders and young people there care about. Imagine turning your experience into structured mentoring that lasts. That is DeoCoach for mentors.",
   orbit1:["Accelerator calls","Incubators","Youth programmes","Founder summits","Diaspora mentoring","Mentoring networks"],
-  steps:[["Tell DeoCoach you mentor","Choose Mentor, the people you want to help and your cities."],["The engine searches for you","Mentor calls, programmes and summits are gathered across 56 cities."],["Mentor with impact","Use templates for agreements and sessions, and City Minds to understand your mentees."]],
+  steps:[["Tell DeoCoach you mentor","Choose Mentor, the people you want to help and your cities."],["The engine searches for you","Mentor calls, programmes and summits are gathered across 250 cities."],["Mentor with impact","Use templates for agreements and sessions, and City Minds to understand your mentees."]],
   outcomes:["Mentor calls from accelerators, foundations and companies, before they close","The founder, youth and diaspora summits where mentors are needed","A brief on what the next generation in each city cares about","Templates for mentoring agreements, sessions and progress reviews","Your own industry's events and networks"],
   final:"Put your experience where it can change the most lives."},
  speaker:{acc:"#E8663D",acc2:"#FFC09C",ic:"✷",you:"You, the speaker",
   hero:"The stages you dream of are announcing their speakers. Be on the list.",
-  sub:"DeoCoach is the opportunity engine for speakers. It finds calls for speakers, keynote and panel slots, TEDx nominations and podcasts inviting guests across 56 cities, scores each one against your talks, and helps you pitch and prepare — so you are booked all year round.",
+  sub:"DeoCoach is the opportunity engine for speakers. It finds calls for speakers, keynote and panel slots, TEDx nominations and podcasts inviting guests across 250 cities, scores each one against your talks, and helps you pitch and prepare — so you are booked all year round.",
   pain:["Calls for speakers close months before the event — most speakers find them too late.","Pitching is slow, so you pitch less than you should.","You arrive on stage knowing the topic, but not the room."],
   promise:"Imagine a radar that shows every call for speakers and keynote slot in your cities, ranked by how well it fits your talks, with the deadline and the organiser's link. Imagine a pitch drafted in seconds and a Room Brief that tells you who is in the audience and what will land. That is DeoCoach for speakers.",
   orbit1:["Calls for speakers","Keynote slots","Panels","TEDx","Podcasts","Speaker bureaus"],
@@ -3084,7 +3358,7 @@ const LP_COPY={
 const LP_CITIES=["london","lagos","cardiff","nairobi","accra","jhb","dubai","nyc","abuja","kigali","manchester","geneva"];
 const LP_FAQ=[["Is DeoCoach free?","Yes — the opportunity engine, the city pages, your listing and the alerts are free. Some advanced services, such as membership and one-to-one work with David, are paid, and always clearly marked."],
  ["Where do the opportunities come from?","From the organisers' own pages, public tender portals and professional bodies, gathered by DeoCoach's engine and by the live scouts its members run. Every listing links to the source — always check the original notice before you apply."],
- ["I am not in Africa. Is it for me?","Yes. DeoCoach covers 56 cities — across Africa, the UK and Ireland, Europe, North America, the Middle East, Asia and Latin America — and you can scout any city live."],
+ ["I am not in Africa. Is it for me?","Yes. DeoCoach covers 250 cities — across Africa, the UK and Ireland, Europe, North America, the Middle East, Asia and Latin America — and you can scout any city live."],
  ["Do I need to sign up?","No. You can explore straight away. Your work stays in your browser; sign on when you want alerts, a listing or your work saved across devices."]];
 
 function lpStyles(){if(document.getElementById("lpcss"))return;const s=document.createElement("style");s.id="lpcss";s.textContent=`
@@ -3168,7 +3442,7 @@ function landPage(k){const P=LAND_PAGES[k],C=LP_COPY[k];if(!P||!C)return V.home?
  setTimeout(()=>{if(LPG)LPG.stop=true;lpGalaxyStart(k);},30);
  return `<div class="lp" style="--lpa:${C.acc};--lpb:${C.acc2}">
  <section class="lphero"><div><div class="lpk">${P.kick} · DEOCOACH</div><h1 class="lph">${esc(C.hero)}</h1><p class="lpsub">${esc(C.sub)}</p>
-  <div class="lpstat"><div><b>56</b><span class="small">cities watched</span></div><div><b>${N&&N.n?N.n:"…"}</b><span class="small">live opportunities for ${esc(low)}</span></div><div><b>${N&&N.c?N.c:"…"}</b><span class="small">cities with live finds</span></div></div>
+  <div class="lpstat"><div><b>250</b><span class="small">cities watched</span></div><div><b>${N&&N.n?N.n:"…"}</b><span class="small">live opportunities for ${esc(low)}</span></div><div><b>${N&&N.c?N.c:"…"}</b><span class="small">cities with live finds</span></div></div>
   <div class="flex" style="gap:10px;flex-wrap:wrap;align-items:center"><button class="lpbtn" onclick="landStart('${k}')">Start as ${an} ${esc(P.one)} — free ▸</button><a class="btn ghost" href="#${list}">List yourself free</a></div>
   <p class="small muted" style="margin-top:10px">Free to use · no sign-up needed to explore · 24 languages</p></div>
   <div class="lpgal">${lpGalaxySVG(k)}</div></section>

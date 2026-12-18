@@ -6,7 +6,7 @@
 const LP_COPY={
  mc:{acc:"#E8A33D",acc2:"#C2185B",ic:"❂",you:"You, the MC",
   hero:"The best events in the world are looking for a voice. Make sure it is yours.",
-  sub:"DeoCoach is the opportunity engine for MCs, compères, hosts and moderators. It watches 56 cities for the galas, summits, awards nights, launches and conventions that need someone to hold the room — and helps you pitch, prepare and get booked.",
+  sub:"DeoCoach is the opportunity engine for MCs, compères, hosts and moderators. It watches 250 cities for the galas, summits, awards nights, launches and conventions that need someone to hold the room — and helps you pitch, prepare and get booked.",
   pain:["Most MC work is never advertised. It goes to whoever the planner remembers first.","You find out about the big gala after the host has been chosen.","Every booking starts from zero: a new audience, a new culture, a new brief."],
   promise:"Imagine opening one page and seeing every summit, awards night and launch in your cities that needs a host — months ahead, with the organiser's link, the audience and the best time to pitch. Imagine walking into every room already knowing who is in it, what they care about and how they like to be addressed. That is what DeoCoach does for MCs.",
   orbit1:["Galas & awards","Conferences","Launches","Panels to moderate","Church conventions","Government events"],
@@ -15,7 +15,7 @@ const LP_COPY={
   final:"Your voice deserves bigger rooms. Let DeoCoach find them."},
  trainer:{acc:"#1FA3A3",acc2:"#7FD4C1",ic:"▲",you:"You, the trainer",
   hero:"Stop waiting for the next training contract. See them coming a year ahead.",
-  sub:"DeoCoach is the opportunity engine for trainers and learning professionals. It brings together training tenders, calls for trainers, capacity-building programmes and the L&D conferences of your own industry, across 56 cities — and helps you turn your courses into a full calendar.",
+  sub:"DeoCoach is the opportunity engine for trainers and learning professionals. It brings together training tenders, calls for trainers, capacity-building programmes and the L&D conferences of your own industry, across 250 cities — and helps you turn your courses into a full calendar.",
   pain:["The best training contracts are buried in tender portals you never have time to check.","Your calendar is full one quarter and empty the next.","Buyers compare you on price because they cannot see your value."],
   promise:"Imagine a single place that shows you the government, donor and corporate training tenders in your countries, the companies building academies, and the L&D conferences where buyers gather — with deadlines, links and a fit score. Imagine walking into every proposal with the right price, the right package and the evidence of impact. That is DeoCoach for trainers.",
   orbit1:["Training tenders","Calls for trainers","Capacity-building","Corporate academies","HR summits","L&D conferences"],
@@ -24,16 +24,16 @@ const LP_COPY={
   final:"Fill your training calendar with the work you are best at."},
  facilitator:{acc:"#8E6CE0",acc2:"#C9B6FF",ic:"◎",you:"You, the facilitator",
   hero:"The decisions that shape organisations happen in rooms. Be the one leading them.",
-  sub:"DeoCoach is the opportunity engine for facilitators. It finds the strategy retreats, design sessions, convenings and programmes that need a facilitator across 56 cities, gives you a library of methods to run them, and tells you how decisions are made in each culture.",
+  sub:"DeoCoach is the opportunity engine for facilitators. It finds the strategy retreats, design sessions, convenings and programmes that need a facilitator across 250 cities, gives you a library of methods to run them, and tells you how decisions are made in each culture.",
   pain:["Facilitation work arrives by word of mouth — so it arrives unevenly.","Every new client, sector and country has different rules for how groups decide.","It is hard to prove what a great session was worth."],
   promise:"Imagine seeing the retreats, convenings and multi-country programmes that need a facilitator before they are filled — and the tenders that pay for workshop design. Imagine opening a method that fits the moment and a city brief that tells you how hierarchy, consensus and conflict work in that room. That is DeoCoach for facilitators.",
   orbit1:["Strategy retreats","Calls for facilitators","Design sprints","Donor convenings","Tenders & EOIs","IAF & OD events"],
-  steps:[["Tell DeoCoach you facilitate","Choose Facilitator, your methods and the regions you serve."],["The engine searches for you","Calls, retreats, convenings and facilitation tenders are gathered across 56 cities."],["Design, lead, prove value","Pick methods from the Methodology Atlas, read the culture, and show the value with DeoValue."]],
+  steps:[["Tell DeoCoach you facilitate","Choose Facilitator, your methods and the regions you serve."],["The engine searches for you","Calls, retreats, convenings and facilitation tenders are gathered across 250 cities."],["Design, lead, prove value","Pick methods from the Methodology Atlas, read the culture, and show the value with DeoValue."]],
   outcomes:["A pipeline of retreats, convenings and programmes that need a facilitator","A methods library for every kind of session","A culture brief for each city: how groups decide and how to speak","Your own industry's events — IAF, INIFAC, OD Network and more","A free listing so organisations can find you by speciality and language"],
   final:"Lead the rooms where the future gets decided."},
  consultant:{acc:"#3D7BE8",acc2:"#9CC2FF",ic:"⬡",you:"You, the consultant",
   hero:"See the work before it is advertised — and be ready when it is.",
-  sub:"DeoCoach is the opportunity engine for consultants and advisers. It brings together tenders, EOIs and consultancy jobs, live industry intelligence and the summits where buyers meet consultants, across 56 cities — so your pipeline never runs dry.",
+  sub:"DeoCoach is the opportunity engine for consultants and advisers. It brings together tenders, EOIs and consultancy jobs, live industry intelligence and the summits where buyers meet consultants, across 250 cities — so your pipeline never runs dry.",
   pain:["Tenders are scattered across dozens of portals, each with its own deadline.","By the time a project is advertised, someone has often shaped it already.","Feast and famine: the pipeline is either overflowing or empty."],
   promise:"Imagine one desk that pulls the World Bank, UN, government and corporate notices for your countries and keywords, briefs you on what is changing in each industry and shows you the investment and sector summits where the buyers will be. Imagine knowing where the budgets are moving before the terms of reference are written. That is DeoCoach for consultants.",
   orbit1:["Tenders & EOIs","Consultancy jobs","Industry briefs","Sector summits","Donor programmes","Consulting events"],
@@ -42,25 +42,25 @@ const LP_COPY={
   final:"Keep your pipeline full of the work that fits you."},
  coach:{acc:"#E0B24A",acc2:"#FFE3A1",ic:"✦",you:"You, the coach",
   hero:"See where coaching is going — and get there first.",
-  sub:"DeoCoach is the opportunity engine and practice companion for coaches. It shows you where coaching demand is rising across 56 cities, finds the events and programmes that hire coaches, and helps you build a practice — and an income — that grows every year.",
+  sub:"DeoCoach is the opportunity engine and practice companion for coaches. It shows you where coaching demand is rising across 250 cities, finds the events and programmes that hire coaches, and helps you build a practice — and an income — that grows every year.",
   pain:["Great coaches stay hidden because they do not know where their clients gather.","It is hard to choose a niche when you cannot see where demand is going.","Running the practice — clients, notes, pricing, brand — eats the time for coaching."],
   promise:"Imagine seeing which coaching niches are rising in each city over the next ten years, and the HR summits, leadership forums and programmes where those clients gather. Imagine knowing your coaching signature, your next level, your price and your plan — and having your clients organised in one place. That is DeoCoach for coaches.",
   orbit1:["Leadership summits","Programmes hiring coaches","HR & people events","Corporate buyers","ICF & EMCC events","Founders & youth"],
-  steps:[["Tell DeoCoach you coach","Choose Coach, your niche and your cities — or let Niche Radar suggest one."],["The engine searches for you","Events, programmes and buyers are gathered across 56 cities, and your briefing arrives daily."],["Grow your practice","Use Coach Signature, Client workspaces, Value & Pricing and Brand Compass to grow."]],
+  steps:[["Tell DeoCoach you coach","Choose Coach, your niche and your cities — or let Niche Radar suggest one."],["The engine searches for you","Events, programmes and buyers are gathered across 250 cities, and your briefing arrives daily."],["Grow your practice","Use Coach Signature, Client workspaces, Value & Pricing and Brand Compass to grow."]],
   outcomes:["A clear niche, backed by where demand is rising in your cities","The events and programmes where your clients and buyers gather","Your coaching signature and the next level on the Competency Ladder","Your clients, sessions and supervision organised in one place","Prices, packages and a brand that match the coach you are becoming"],
   final:"Become the coach your future clients are already looking for."},
  mentor:{acc:"#3FAE6A",acc2:"#A8E6B8",ic:"☯",you:"You, the mentor",
   hero:"Your experience can change a life. Let DeoCoach show you where it is needed most.",
-  sub:"DeoCoach finds the accelerator and incubator mentor calls, mentoring programmes and founder and youth summits that are looking for mentors across 56 cities — and helps you mentor well.",
+  sub:"DeoCoach finds the accelerator and incubator mentor calls, mentoring programmes and founder and youth summits that are looking for mentors across 250 cities — and helps you mentor well.",
   pain:["Mentor calls close quietly, and you hear about them too late.","It is hard to know which programmes are worth your time.","Mentoring across cultures and generations needs preparation few people get."],
   promise:"Imagine a single page that shows every accelerator, foundation and programme recruiting mentors in your cities, with deadlines and links — and a brief on what founders and young people there care about. Imagine turning your experience into structured mentoring that lasts. That is DeoCoach for mentors.",
   orbit1:["Accelerator calls","Incubators","Youth programmes","Founder summits","Diaspora mentoring","Mentoring networks"],
-  steps:[["Tell DeoCoach you mentor","Choose Mentor, the people you want to help and your cities."],["The engine searches for you","Mentor calls, programmes and summits are gathered across 56 cities."],["Mentor with impact","Use templates for agreements and sessions, and City Minds to understand your mentees."]],
+  steps:[["Tell DeoCoach you mentor","Choose Mentor, the people you want to help and your cities."],["The engine searches for you","Mentor calls, programmes and summits are gathered across 250 cities."],["Mentor with impact","Use templates for agreements and sessions, and City Minds to understand your mentees."]],
   outcomes:["Mentor calls from accelerators, foundations and companies, before they close","The founder, youth and diaspora summits where mentors are needed","A brief on what the next generation in each city cares about","Templates for mentoring agreements, sessions and progress reviews","Your own industry's events and networks"],
   final:"Put your experience where it can change the most lives."},
  speaker:{acc:"#E8663D",acc2:"#FFC09C",ic:"✷",you:"You, the speaker",
   hero:"The stages you dream of are announcing their speakers. Be on the list.",
-  sub:"DeoCoach is the opportunity engine for speakers. It finds calls for speakers, keynote and panel slots, TEDx nominations and podcasts inviting guests across 56 cities, scores each one against your talks, and helps you pitch and prepare — so you are booked all year round.",
+  sub:"DeoCoach is the opportunity engine for speakers. It finds calls for speakers, keynote and panel slots, TEDx nominations and podcasts inviting guests across 250 cities, scores each one against your talks, and helps you pitch and prepare — so you are booked all year round.",
   pain:["Calls for speakers close months before the event — most speakers find them too late.","Pitching is slow, so you pitch less than you should.","You arrive on stage knowing the topic, but not the room."],
   promise:"Imagine a radar that shows every call for speakers and keynote slot in your cities, ranked by how well it fits your talks, with the deadline and the organiser's link. Imagine a pitch drafted in seconds and a Room Brief that tells you who is in the audience and what will land. That is DeoCoach for speakers.",
   orbit1:["Calls for speakers","Keynote slots","Panels","TEDx","Podcasts","Speaker bureaus"],
@@ -71,7 +71,7 @@ const LP_COPY={
 const LP_CITIES=["london","lagos","cardiff","nairobi","accra","jhb","dubai","nyc","abuja","kigali","manchester","geneva"];
 const LP_FAQ=[["Is DeoCoach free?","Yes — the opportunity engine, the city pages, your listing and the alerts are free. Some advanced services, such as membership and one-to-one work with David, are paid, and always clearly marked."],
  ["Where do the opportunities come from?","From the organisers' own pages, public tender portals and professional bodies, gathered by DeoCoach's engine and by the live scouts its members run. Every listing links to the source — always check the original notice before you apply."],
- ["I am not in Africa. Is it for me?","Yes. DeoCoach covers 56 cities — across Africa, the UK and Ireland, Europe, North America, the Middle East, Asia and Latin America — and you can scout any city live."],
+ ["I am not in Africa. Is it for me?","Yes. DeoCoach covers 250 cities — across Africa, the UK and Ireland, Europe, North America, the Middle East, Asia and Latin America — and you can scout any city live."],
  ["Do I need to sign up?","No. You can explore straight away. Your work stays in your browser; sign on when you want alerts, a listing or your work saved across devices."]];
 
 function lpStyles(){if(document.getElementById("lpcss"))return;const s=document.createElement("style");s.id="lpcss";s.textContent=`
@@ -155,7 +155,7 @@ function landPage(k){const P=LAND_PAGES[k],C=LP_COPY[k];if(!P||!C)return V.home?
  setTimeout(()=>{if(LPG)LPG.stop=true;lpGalaxyStart(k);},30);
  return `<div class="lp" style="--lpa:${C.acc};--lpb:${C.acc2}">
  <section class="lphero"><div><div class="lpk">${P.kick} · DEOCOACH</div><h1 class="lph">${esc(C.hero)}</h1><p class="lpsub">${esc(C.sub)}</p>
-  <div class="lpstat"><div><b>56</b><span class="small">cities watched</span></div><div><b>${N&&N.n?N.n:"…"}</b><span class="small">live opportunities for ${esc(low)}</span></div><div><b>${N&&N.c?N.c:"…"}</b><span class="small">cities with live finds</span></div></div>
+  <div class="lpstat"><div><b>250</b><span class="small">cities watched</span></div><div><b>${N&&N.n?N.n:"…"}</b><span class="small">live opportunities for ${esc(low)}</span></div><div><b>${N&&N.c?N.c:"…"}</b><span class="small">cities with live finds</span></div></div>
   <div class="flex" style="gap:10px;flex-wrap:wrap;align-items:center"><button class="lpbtn" onclick="landStart('${k}')">Start as ${an} ${esc(P.one)} — free ▸</button><a class="btn ghost" href="#${list}">List yourself free</a></div>
   <p class="small muted" style="margin-top:10px">Free to use · no sign-up needed to explore · 24 languages</p></div>
   <div class="lpgal">${lpGalaxySVG(k)}</div></section>

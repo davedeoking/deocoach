@@ -122,7 +122,7 @@ V.lcan=()=>{const m=S.member&&S.member.via==="LCAN";
 
 // ---- ACN seminar · Accessing Consulting Assignments, Projects & Jobs · Tue 22 Dec 2026 ----
 V.seminar=()=>{const d=JC.done.seminar,zoom=JC.cfg&&JC.cfg.seminarZoom;
- const feat=[["Tenders, EOIs & consultancy jobs","World Bank, UN, government and corporate notices, with alerts","#opps"],["Opportunities by city","56 cities across Africa, the UK and global hubs","#cityopps"],["Industry intelligence","What is changing, who is buying and where budgets move","#industry"],["The rooms where buyers meet","Summits, forums and your own profession's events","#cityopps"],["Pipeline & pricing engine","Price your fees, build your pipeline, forecast income","#bizdev"],["Get found by clients","A free listing in Find a Consultant","#listme"]];
+ const feat=[["Tenders, EOIs & consultancy jobs","World Bank, UN, government and corporate notices, with alerts","#opps"],["Opportunities by city","250 cities across Africa, the UK and every major world hub","#cityopps"],["Industry intelligence","What is changing, who is buying and where budgets move","#industry"],["The rooms where buyers meet","Summits, forums and your own profession's events","#cityopps"],["Pipeline & pricing engine","Price your fees, build your pipeline, forecast income","#bizdev"],["Get found by clients","A free listing in Find a Consultant","#listme"]];
  return `<div class="card f50hero" data-keep><div class="f50grid"><div><div class="kicker">CONSULTANTS NETWORK · FREE LIVE SEMINAR · ON ZOOM</div>
   <h1 style="margin:.3rem 0 .6rem">Accessing Consulting Assignments, Projects &amp; Jobs</h1>
   <p class="lead"><b>Tuesday 22 December 2026 · 8:00 PM WAT · 7:00 PM UK</b></p>
