@@ -128,7 +128,7 @@ function proPicker(compact){return `<div class="propick ${compact?"cmp":""}">${P
 function edSwitch(){return `<div class="seg edseg">${["global","africa"].map(k=>`<button class="${S.ed===k?"on":""}" onclick="setEd('${k}')">${k==="global"?"🌍 Global":"🌍 Africa Edition"}</button>`).join("")}</div>`;}
 function proCard(){return `<div class="card procard"><div class="kicker">WHO DEOCOACH IS WORKING FOR</div><h2 style="margin:.2rem 0">I am a…</h2><p class="small">Pick every hat you wear — your first pick is your main focus. DeoCoach adapts its bodies, opportunities and wording to your work as a ${esc(proLine())}.</p>${proPicker()}<div class="flex" style="gap:10px;align-items:center;margin-top:.6rem;flex-wrap:wrap"><span class="small"><b>Edition:</b></span>${edSwitch()}<span class="small muted">${S.ed==="africa"?"African cities, bodies and events — the ACW partnership edition.":"Africa plus world hubs: London, New York, Toronto, Dubai, Riyadh, Mumbai, Singapore and more."}</span></div></div>`;}
 // profession-aware words for the X-Ray and other templates
-function pw(s){const p=PRO();if(p.k==="coach")return s;return s.replace(/\bcoaching\b/g,p.act).replace(/\bCoaching\b/g,p.act[0].toUpperCase()+p.act.slice(1)).replace(/\bcoaches\b/g,p.many).replace(/\bprofessional coach\b/g,"professional "+p.n.toLowerCase()).replace(/\bI coach\b/g,p.k==="speaker"?"I speak":p.k==="trainer"?"I train":p.k==="facilitator"?"I facilitate":p.k==="mentor"?"I mentor":p.k==="mc"?"I host":"I consult").replace(/\bcoach\b/g,p.n.toLowerCase());}
+function pw(s){const p=PRO();if(p.k==="coach")return s;return s.replace(/\bcoaching\b/g,p.act).replace(/\bCoaching\b/g,p.act[0].toUpperCase()+p.act.slice(1)).replace(/\bcoaches\b/g,p.many).replace(/\bprofessional coach\b/g,"professional "+p.n.toLowerCase()).replace(/\bI coach\b/g,p.k==="speaker"?"I speak":p.k==="trainer"?"I train":p.k==="facilitator"?"I facilitate":p.k==="mentor"?"I mentor":p.k==="mc"?"I host":"I consult").replace(/\bcoach\b/g,p.k==="mc"?"MC":p.n.toLowerCase());}
 // title-case variant for menu labels ("Coach Signature" -> "Speaker Signature"); leaves DeoCoach and names alone
 const PW_KEEP=["Executive coaching","Find a Speaker","Find an MC or Host","Book David to speak"];
 // ---- whole-page wording: when the main focus is not coaching, tool pages speak to that profession ----
@@ -137,8 +137,9 @@ const PW_PROTECT=["Executive coaching","executive coaching","Coach David","Coach
 function pwText(s){const p=PRO();if(p.k==="coach"||!/oach|OACH/.test(s))return s;
  const hold=[];PW_PROTECT.forEach(w=>{s=s.split(w).join("\u0001"+(hold.push(w)-1)+"\u0002");});
  const Cap=x=>x[0].toUpperCase()+x.slice(1);
- s=pw(s).replace(/\bCoaches\b/g,Cap(p.many)).replace(/\bCoach\b/g,p.n).replace(/\bCOACHING\b/g,p.act.toUpperCase()).replace(/\bCOACHES\b/g,p.many.toUpperCase()).replace(/\bCOACH\b/g,p.n.toUpperCase());
- s=s.replace(/\b(\w+), \1\b/g,"$1").replace(/\b(\w+) (and|or|&) \1\b/g,"$1").replace(/\b(\w+ \w+) (and|or|&) \1\b/g,"$1");
+ s=pw(s).replace(/\bCoaches\b/g,Cap(p.many)).replace(/\bCoach\b/g,p.k==="mc"?"MC":p.n).replace(/\bCOACHING\b/g,p.act.toUpperCase()).replace(/\bCOACHES\b/g,p.many.toUpperCase()).replace(/\bCOACH\b/g,p.k==="mc"?"MC":p.n.toUpperCase());
+ for(let k=0;k<3;k++)s=s.replace(/\b(\w+)((?:, [\w ]+?)+)(?:,| and| or| &) \1\b/g,"$1$2");s=s.replace(/\b(\w+), \1\b/g,"$1").replace(/\b(\w+) (and|or|&) \1\b/g,"$1").replace(/\b(\w+ \w+) (and|or|&) \1\b/g,"$1");
+ s=s.replace(/\b(MCs and hosts|MCS AND HOSTS)([^()]*?)(?:,| and| &) (MCs|MCS)\b/g,"$1$2").replace(/\ba MC\b/g,"an MC").replace(/\bA MC\b/g,"An MC");
  return s.replace(/\u0001(\d+)\u0002/g,(m,i)=>hold[+i]);}
 function tailorWords(root,view){if(!root||PRO().k==="coach"||PW_SKIP.has(view))return;
  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const e=n.parentElement;if(!e||/^(SCRIPT|STYLE|TEXTAREA)$/.test(e.tagName)||e.closest("[data-keep]"))return NodeFilter.FILTER_REJECT;return /oach|OACH/.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP;}});
