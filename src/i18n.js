@@ -45,7 +45,14 @@ function trProgress(L,done,total){let el=document.getElementById("trprog");if(do
 function applyDir(){const L=S.lang||"en";document.documentElement.lang=L;document.documentElement.dir=RTL.includes(L)?"rtl":"ltr";}
 function langNote(show){let el=document.getElementById("langnote");if(!show){if(el)el.remove();return;}if(el)return;el=document.createElement("div");el.id="langnote";el.setAttribute("data-notr","1");el.className="langnote";
  el.innerHTML=`<b>${esc(langName(S.lang))}:</b> ${CHROME[S.lang]?"the menu is translated (beta).":"translation is being prepared."} Full-page translation into all 24 pan-African languages switches on when DeoCoach's AI translator is connected on its own site. <a href="javascript:langNote(false)">Close</a>`;document.body.appendChild(el);}
-function setLang(c){S.lang=c;save();TR_STATE.fail=false;TR_STATE.pending.clear();TR_STATE.skip.clear();langNote(false);document.getElementById("langmenu").classList.remove("open");render();}
+function setLang(c){S.lang=c;try{sessionStorage.setItem("deocoach-lang",c);}catch(e){}save();TR_STATE.fail=false;TR_STATE.pending.clear();TR_STATE.skip.clear();langNote(false);document.getElementById("langmenu").classList.remove("open");render();}
+// Start-up language (David, 18 Dec 2026): every visit opens in English, or in the browser's own language when DeoCoach has it.
+// A language picked from the menu lasts for this visit only; ?lang=fr (etc.) in a link opens that language.
+(function(){const codes=LANGS.map(l=>l[0]),pick=c=>{c=String(c||"").toLowerCase();return codes.find(k=>k===c)||codes.find(k=>k===c.split("-")[0])||null;};
+ let L=null;try{L=pick(new URLSearchParams(location.search).get("lang"));}catch(e){}
+ if(!L)try{L=pick(sessionStorage.getItem("deocoach-lang"));}catch(e){}
+ if(!L)L=pick((navigator.languages&&navigator.languages[0])||navigator.language||"en");
+ S.lang=L||"en";if(L&&L!=="en")try{sessionStorage.setItem("deocoach-lang",L);}catch(e){}save();applyDir();})();
 function langMenu(){const m=document.getElementById("langmenu");if(!m)return;const L=S.lang||"en";let g="";
  m.innerHTML=LANGS.map(l=>{const h=l[3]!==g?(g=l[3],`<div class="small lg">${l[3]}</div>`):"";return h+`<button class="${l[0]===L?"on":""}" onclick="setLang('${l[0]}')"><b>${l[1]}</b><span class="small">${l[2]}${l[0]==="en"?"":" · beta"}</span></button>`;}).join("")+`<div style="padding:8px;border-top:1px solid var(--line);margin-top:6px"><p class="small">Translations are beta. Speak one of these languages? Help us get it right.</p><button class="btn sm" onclick="toggleSuggest()">${SUGGEST?"✓ Stop suggesting":"✎ Suggest a better translation"}</button>${(S.trSug||[]).length?` <button class="btn sm ghost" onclick="copySuggestions()">Copy my ${(S.trSug||[]).length} suggestion${(S.trSug||[]).length>1?"s":""}</button>`:""}</div>`;
  const b=document.getElementById("langbtn");if(b)b.textContent="🌐 "+(LANGS.find(x=>x[0]===L)||LANGS[0])[1];}
