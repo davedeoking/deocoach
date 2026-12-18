@@ -27,6 +27,14 @@
     {
       "path": "/api/remind?what=f50",
       "schedule": "0 8 * * 4"
+    },
+    {
+      "path": "/api/remind?what=seminar&when=eve",
+      "schedule": "0 17 21 12 *"
+    },
+    {
+      "path": "/api/remind?what=seminar&when=day",
+      "schedule": "0 8 22 12 *"
     }
   ],
   "functions": {
@@ -47,6 +55,16 @@
     }
   },
   "redirects": [
+    {
+      "source": "/seminar",
+      "destination": "/#seminar",
+      "permanent": false
+    },
+    {
+      "source": "/acn",
+      "destination": "/#seminar",
+      "permanent": false
+    },
     {
       "source": "/executive-coaching",
       "destination": "/#coaching",

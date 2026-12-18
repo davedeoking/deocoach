@@ -5,7 +5,8 @@
 const { mail, esc, wrap } = require("../lib/mail");
 const { PLANS, ACW } = require("../lib/plans");
 const clip = (s, n) => String(s || "").trim().slice(0, n);
-const KINDS = ["acw", "exec", "member", "bank", "speak"];
+const KINDS = ["acw", "exec", "member", "bank", "speak", "seminar"];
+const SEMINAR = { title: "Accessing Consulting Assignments, Projects & Jobs", day: "Tuesday 22 December 2026", time: "8:00 PM WAT · 7:00 PM UK" };
 const PROS_OK = ["coach", "trainer", "facilitator", "mentor", "speaker", "mc", "consultant"];
 const SEG = { nation: "Nation or government", board: "Board or executive team", leader: "Leader or founder", coach: "Coach, trainer or advisor", consultant: "Consultant or consulting firm", consulting: "Client seeking consulting services", org: "Organisation" };
 module.exports = async (req, res) => {
@@ -30,8 +31,8 @@ module.exports = async (req, res) => {
       currency: b.currency === "USD" ? "USD" : b.currency === "NGN" ? "NGN" : null, amount: Number.isFinite(+b.amount) && +b.amount > 0 ? Math.round(+b.amount) : null,
       ref: clip(b.ref, 80) || null, note: (b.pro && PROS_OK.includes(b.pro) ? "[" + b.pro + "] " : "") + (clip(b.note, 1200) || "") || null, country: clip(b.country, 60) || null, src: clip(b.src, 30) || null,
       status: kind === "bank" ? "pending" : kind === "member" ? "reserved" : "new" };
-    if (kind === "acw") {
-      const dup = await fetch(`${url}/rest/v1/deocoach_signups?select=id&kind=eq.acw&email=eq.${encodeURIComponent(email)}`, { headers: H });
+    if (kind === "acw" || kind === "seminar") {
+      const dup = await fetch(`${url}/rest/v1/deocoach_signups?select=id&kind=eq.${kind}&email=eq.${encodeURIComponent(email)}`, { headers: H });
       if (dup.ok && (await dup.json()).length) return res.json({ ok: true, already: true });
     }
     const r = await fetch(`${url}/rest/v1/deocoach_signups`, { method: "POST", headers: { ...H, "Content-Type": "application/json", Prefer: "return=representation" }, body: JSON.stringify(row) });
@@ -45,6 +46,9 @@ module.exports = async (req, res) => {
       acw: [`You're registered: ${ACW.title}`, `<p>Dear ${first},</p><p>You're registered for my ACW 2026 AI session, <b>${esc(ACW.title)}</b>, on <b>${ACW.day}${when ? " at " + esc(when) : ""}</b> on Zoom.</p>
         <p>${zoom ? `<b>Join on Zoom:</b> <a href="${esc(zoom)}">${esc(zoom)}</a>` : "I'll email you the Zoom link before the session."} You'll also get a reminder the day before and on the morning of the session.</p>
         <p>To get the most from it, pick one part of your practice you'd love to hand to AI, and bring it with you. If you'd like a head start, the free <a href="https://www.deocoach.com/free/ai-automation-starter-kit.html">AI &amp; Automation Starter Kit</a> is ready for you.</p>`],
+      seminar: [`You're registered: ${SEMINAR.title}`, `<p>Dear ${first},</p><p>You're registered for <b>${esc(SEMINAR.title)}</b>, presented by the African Consultants Network with Mr Shola Ajani as host and David Adeoye Abodunrin as guest speaker, on <b>${SEMINAR.day}, ${SEMINAR.time}</b>, live on Zoom.</p>
+        <p>${e.SEMINAR_ZOOM_LINK ? `<b>Join on Zoom:</b> <a href="${esc(e.SEMINAR_ZOOM_LINK)}">${esc(e.SEMINAR_ZOOM_LINK)}</a>` : "The Zoom link will be emailed to you before the seminar."} You'll also get a reminder the day before and on the day.</p>
+        <p>Before you come, open <a href="https://www.deocoach.com/consultants">deocoach.com/consultants</a>, choose your cities and look at today's tenders, EOIs and consultancy jobs. Bring one opportunity you want to win.</p>`],
       exec: ["Thank you — your enquiry has reached Coach David", `<p>Dear ${first},</p><p>Thank you for reaching out about coaching, consulting or advisory work together${row.org ? " with " + esc(row.org) : ""}. I read every enquiry personally and will reply within two working days.</p>
         <p>If you'd like to talk sooner, choose a time for a discovery call here: <a href="${esc(book)}">${esc(book)}</a>.</p><p>Before we speak, it helps to note the one decision or shift that matters most to you right now, and the future you are working towards.</p>`],
       member: [`Your place for ${planName} is reserved`, `<p>Dear ${first},</p><p>Your place for <b>${esc(planName)}</b> is reserved. Founding Member pricing opens shortly, and you'll be the first to hear, with the founding price locked in for as long as you stay a member.</p>
@@ -55,7 +59,7 @@ module.exports = async (req, res) => {
         <p>As soon as the payment is confirmed (usually within one working day) your membership is switched on and you'll get a confirmation email.</p>`],
     }[kind];
     await mail(e, email, msg[0], wrap(msg[1]));
-    if (e.DIGEST_REPLY_TO) await mail(e, e.DIGEST_REPLY_TO, `${{ acw: "ACW registration", exec: "COACHING / CONSULTING ENQUIRY", member: "Membership reservation", bank: "BANK TRANSFER to confirm", speak: "SPEAKING ENQUIRY" }[kind]}: ${name}${row.org ? " · " + row.org : ""}`,
+    if (e.DIGEST_REPLY_TO) await mail(e, e.DIGEST_REPLY_TO, `${{ acw: "ACW registration", seminar: "ACN SEMINAR registration", exec: "COACHING / CONSULTING ENQUIRY", member: "Membership reservation", bank: "BANK TRANSFER to confirm", speak: "SPEAKING ENQUIRY" }[kind]}: ${name}${row.org ? " · " + row.org : ""}`,
       `<div style="font-family:Arial,sans-serif;line-height:1.5"><p><b>${esc(name)}</b> · <a href="mailto:${esc(email)}">${esc(email)}</a>${row.phone ? " · " + esc(row.phone) : ""}</p>
       ${row.org || row.role ? `<p>${esc(row.role || "")}${row.role && row.org ? ", " : ""}${esc(row.org || "")}</p>` : ""}${row.segment ? `<p><b>Who:</b> ${esc(SEG[row.segment])}</p>` : ""}
       ${plan ? `<p><b>Plan:</b> ${esc(planName)} ${row.cycle ? "(" + row.cycle + "ly)" : ""} ${row.amount ? (row.currency === "USD" ? "$" : "₦") + row.amount : ""} ${row.ref ? "· ref " + esc(row.ref) : ""}</p>` : ""}

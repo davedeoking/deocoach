@@ -22,5 +22,5 @@ async function landCount(k){if(LAND.counts[k]!==undefined)return;LAND.counts[k]=
 Object.keys(LAND_PAGES).forEach(k=>{V["for-"+k]=()=>landPage(k);});
 // Arriving through a profession link on a new visit: pre-select that profession on the welcome screen.
 // Arriving through a profession link (e.g. /consultants): that profession becomes the main focus, so the whole site speaks to it.
-(function(){const m=/^#for-([a-z]+)/.exec(location.hash||"");if(!m||!LAND_PAGES[m[1]])return;
+(function(){const m=/^#seminar/.test(location.hash||"")?[0,"consultant"]:/^#for-([a-z]+)/.exec(location.hash||"");if(!m||!LAND_PAGES[m[1]])return;
  S.pros=[m[1]].concat((S.pros||[]).filter(x=>x!==m[1]&&x!=="coach")).slice(0,3);save();})();

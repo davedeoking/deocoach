@@ -6,7 +6,7 @@ const { PLANS } = require("../lib/plans");
 module.exports = async (req, res) => {
   const e = process.env; res.setHeader("Cache-Control", "no-store");
   const paystack = !!e.PAYSTACK_SECRET_KEY;
-  if (req.method === "GET") return res.json({ plans: PLANS, paystack, bank: e.BANK_DETAILS || null, book: e.CALENDLY_URL || "https://calendly.com/adeoyedavid/30min", acwTime: e.ACW_TIME || null, acwZoom: !!e.ACW_ZOOM_LINK });
+  if (req.method === "GET") return res.json({ plans: PLANS, paystack, bank: e.BANK_DETAILS || null, book: e.CALENDLY_URL || "https://calendly.com/adeoyedavid/30min", acwTime: e.ACW_TIME || null, seminarZoom: !!e.SEMINAR_ZOOM_LINK, acwZoom: !!e.ACW_ZOOM_LINK });
   if (req.method !== "POST") return res.status(405).end();
   let b = req.body || {}; if (typeof b === "string") { try { b = JSON.parse(b); } catch (x) { b = {}; } }
   const p = PLANS[b.plan], cur = b.currency === "USD" ? "USD" : "NGN", cyc = b.cycle === "year" ? "year" : "month";
