@@ -12,7 +12,7 @@ module.exports = async (req, res) => {
   const monday = new Date().getUTCDay() === 1; const cache = {}; let sent = 0; const base = `https://${req.headers.host}`;
   let spk = null; const today = new Date().toISOString().slice(0, 10);
   const engine = async () => { if (spk) return spk; try { const r = await fetch(`${e.SUPABASE_URL}/rest/v1/deocoach_intel?select=name,city,start_date,url,niches,first_seen&status=eq.active&score=gt.-3&niches=ov.%7B${PRO_RX.map(([k]) => "pro:" + k).join(",")}%7D&end_date=gte.${today}&first_seen=gte.${new Date(Date.now() - 7.5 * 864e5).toISOString()}&order=first_seen.desc&limit=500`, { headers: { apikey: e.SUPABASE_SERVICE_KEY, Authorization: `Bearer ${e.SUPABASE_SERVICE_KEY}` } }); spk = r.ok ? await r.json() : []; } catch (x) { spk = []; } return spk; };
-  const HOW = { cfp: "Call for speakers", apply: "Apply to speak", nominate: "Speaker nominations", invite: "Books speakers", podcast: "Podcast or show", mc: "Seeks an MC or host", attend: "Industry event" };
+  const HOW = { cfp: "Call for speakers", apply: "Apply to speak", nominate: "Speaker nominations", invite: "Books speakers", podcast: "Podcast or show", mc: "Seeks an MC or host", attend: "Industry event", own: "Your profession's own industry event" };
   for (const s of Array.isArray(subs) ? subs : []) {
     if (s.cadence === "weekly" && !monday) continue;
     let items = []; for (const c of (s.countries && s.countries.length ? s.countries : [""])) { const since = Date.now() - (s.cadence === "weekly" ? 7.5 : 1.5) * 864e5, k = c + "|" + (s.kw || "") + "|" + s.cadence; cache[k] = cache[k] || (await aggregate(c, s.kw, { since }).catch(() => [])); items = items.concat(cache[k]); }

@@ -14,7 +14,7 @@
     },
     {
       "path": "/api/intel?cron=1&task=pros",
-      "schedule": "0 1-23/3 * * *"
+      "schedule": "20 */2 * * *"
     },
     {
       "path": "/api/remind?what=acw&when=eve",
