@@ -235,7 +235,7 @@ const C250_MIND={career:["Getting ahead in a crowded job market","Show clear car
 // Balance the focus sets to the optimal numbers (consulting ~200, speaking ~150, coaching ~150, training ~170)
 const C250_NOC="capecoast eldoret nakuru bulawayo ndola blantyre abeokuta ilorin warri bloemfontein oran sfax swansea southampton coventry sheffield leicester krakow antwerp gothenburg riga bucharest halifax winnipeg edmonton santodomingo sanjosecr guadalajara chengdu hangzhou tbilisi adelaide".split(" ");
 const C250_NOT="nottingham leicester sheffield mk reading aberdeen coventry cork oxford cambridge hamburg dusseldorf lyon copenhagen miami charlotte philadelphia austin phoenix detroit calgary monterrey muscat kuwait manama chennai pune taipei brisbane newport porto valencia valletta busan baku prague budapest athens rotterdam medellin panama bridgetown sharjah guangzhou osaka hochiminh frankfurt zurich munich milan stockholm sf seattle boston la dallas vancouver montreal hongkong shenzhen tokyo seoul melbourne madrid".split(" ");
-const C250_ADDK="rabat alexandria lome cotonou rome prague athens lima panama amman karachi lahore hochiminh".split(" ");
+const C250_ADDK="kano beninc kaduna uyo calabar rabat alexandria lome cotonou rome prague athens lima panama amman karachi lahore hochiminh".split(" ");
 function c250Expand(r){const [id,n,c,lon,lat,m,top,flags,hub,iss]=r;const t=top.split(" ");const M=C250_MIND[t[0]]||C250_MIND.mgr;
  return {id,n,c,lon,lat,m,top:t,hub,issues:iss.split("|"),mind:M[0],say:M[1],prep:M[2],uses:flags,added:2026};}
 C250_AF.forEach(r=>AF_CITIES.push(c250Expand(r)));

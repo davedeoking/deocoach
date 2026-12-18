@@ -281,7 +281,7 @@ function spoPage(){const F=spoFor(),sp=spoSpeaking();return `<div class="card"><
 // ---------- The 250: optimal city coverage per profession ----------
 const C250_WHY=[["C","Consultants","Professional-services hubs, plus the donor and government capitals where World Bank, UN, AfDB and public tenders are let.","~200"],
  ["S","Speakers & MCs","Conference, summit and corporate-event cities, where calls for speakers and MC bookings concentrate.","~150"],
- ["K","Coaches & mentors","Head-office and high-income professional cities, where individuals and HR budgets buy coaching.","~150"],
+ ["K","Coaches & mentors","Head-office and high-income professional cities, where individuals and HR budgets buy coaching, plus Nigeria's main coaching markets.","~155"],
  ["T","Trainers & facilitators","Capitals, donor hubs and corporate cities, where capacity-building and L&D programmes are bought.","~170"]];
 function spoScopeBar(n){const f=C250_PRO[SPO.pro]||"",F=spoFor();if(!f)return"";return `<div class="seg cochips" role="group" aria-label="Cities" style="margin:0 0 10px">${[["",`${F[1]}' focus cities (${c250Count(f)})`],["all",`All ${C250_N} cities`]].map(([k,t])=>`<button class="${(SPO.scope||"")===k?"on":""}" onclick="SPO.scope='${k}';render()">${esc(t)}</button>`).join("")}<span class="small muted" style="align-self:center;margin-left:8px">${n} shown</span></div>`;}
 function spoScopeHTML(){return `<details class="card" data-keep style="margin-top:16px"><summary><b>Why ${C250_N} cities, and why these?</b> <span class="small muted">Optimal coverage, profession by profession</span></summary>

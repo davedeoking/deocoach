@@ -1431,7 +1431,7 @@ const C250_MIND={career:["Getting ahead in a crowded job market","Show clear car
 // Balance the focus sets to the optimal numbers (consulting ~200, speaking ~150, coaching ~150, training ~170)
 const C250_NOC="capecoast eldoret nakuru bulawayo ndola blantyre abeokuta ilorin warri bloemfontein oran sfax swansea southampton coventry sheffield leicester krakow antwerp gothenburg riga bucharest halifax winnipeg edmonton santodomingo sanjosecr guadalajara chengdu hangzhou tbilisi adelaide".split(" ");
 const C250_NOT="nottingham leicester sheffield mk reading aberdeen coventry cork oxford cambridge hamburg dusseldorf lyon copenhagen miami charlotte philadelphia austin phoenix detroit calgary monterrey muscat kuwait manama chennai pune taipei brisbane newport porto valencia valletta busan baku prague budapest athens rotterdam medellin panama bridgetown sharjah guangzhou osaka hochiminh frankfurt zurich munich milan stockholm sf seattle boston la dallas vancouver montreal hongkong shenzhen tokyo seoul melbourne madrid".split(" ");
-const C250_ADDK="rabat alexandria lome cotonou rome prague athens lima panama amman karachi lahore hochiminh".split(" ");
+const C250_ADDK="kano beninc kaduna uyo calabar rabat alexandria lome cotonou rome prague athens lima panama amman karachi lahore hochiminh".split(" ");
 function c250Expand(r){const [id,n,c,lon,lat,m,top,flags,hub,iss]=r;const t=top.split(" ");const M=C250_MIND[t[0]]||C250_MIND.mgr;
  return {id,n,c,lon,lat,m,top:t,hub,issues:iss.split("|"),mind:M[0],say:M[1],prep:M[2],uses:flags,added:2026};}
 C250_AF.forEach(r=>AF_CITIES.push(c250Expand(r)));
@@ -3244,7 +3244,7 @@ function spoPage(){const F=spoFor(),sp=spoSpeaking();return `<div class="card"><
 // ---------- The 250: optimal city coverage per profession ----------
 const C250_WHY=[["C","Consultants","Professional-services hubs, plus the donor and government capitals where World Bank, UN, AfDB and public tenders are let.","~200"],
  ["S","Speakers & MCs","Conference, summit and corporate-event cities, where calls for speakers and MC bookings concentrate.","~150"],
- ["K","Coaches & mentors","Head-office and high-income professional cities, where individuals and HR budgets buy coaching.","~150"],
+ ["K","Coaches & mentors","Head-office and high-income professional cities, where individuals and HR budgets buy coaching, plus Nigeria's main coaching markets.","~155"],
  ["T","Trainers & facilitators","Capitals, donor hubs and corporate cities, where capacity-building and L&D programmes are bought.","~170"]];
 function spoScopeBar(n){const f=C250_PRO[SPO.pro]||"",F=spoFor();if(!f)return"";return `<div class="seg cochips" role="group" aria-label="Cities" style="margin:0 0 10px">${[["",`${F[1]}' focus cities (${c250Count(f)})`],["all",`All ${C250_N} cities`]].map(([k,t])=>`<button class="${(SPO.scope||"")===k?"on":""}" onclick="SPO.scope='${k}';render()">${esc(t)}</button>`).join("")}<span class="small muted" style="align-self:center;margin-left:8px">${n} shown</span></div>`;}
 function spoScopeHTML(){return `<details class="card" data-keep style="margin-top:16px"><summary><b>Why ${C250_N} cities, and why these?</b> <span class="small muted">Optimal coverage, profession by profession</span></summary>
