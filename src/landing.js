@@ -21,5 +21,6 @@ function landStart(k){S.pros=[k].concat((S.pros||[]).filter(x=>x!==k&&x!=="coach
 async function landCount(k){if(LAND.counts[k]!==undefined)return;LAND.counts[k]=null;try{const r=await fetch("/api/intel?pro="+k);const j=await r.json();if(!r.ok)throw 0;const it=(j.items||[]).filter(e=>e.kind!=="date_update");LAND.counts[k]={n:it.length,c:new Set(it.map(e=>e.city)).size};LAND.items[k]=it;LAND.own[k]=it.filter(e=>(e.niches||[]).includes("how:own")).slice(0,6);}catch(e){LAND.counts[k]=false;}render();}
 Object.keys(LAND_PAGES).forEach(k=>{V["for-"+k]=()=>landPage(k);});
 // Arriving through a profession link on a new visit: pre-select that profession on the welcome screen.
-(function(){const m=/^#for-([a-z]+)/.exec(location.hash||"");if(!m||!LAND_PAGES[m[1]])return;let seen=false;try{seen=!!sessionStorage.getItem("dc-intro");}catch(e){}
- if(!seen){S.pros=[m[1]].concat((S.pros||[]).filter(x=>x!==m[1]&&x!=="coach")).slice(0,3);save();}})();
+// Arriving through a profession link (e.g. /consultants): that profession becomes the main focus, so the whole site speaks to it.
+(function(){const m=/^#for-([a-z]+)/.exec(location.hash||"");if(!m||!LAND_PAGES[m[1]])return;
+ S.pros=[m[1]].concat((S.pros||[]).filter(x=>x!==m[1]&&x!=="coach")).slice(0,3);save();})();

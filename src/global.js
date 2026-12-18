@@ -131,6 +131,19 @@ function proCard(){return `<div class="card procard"><div class="kicker">WHO DEO
 function pw(s){const p=PRO();if(p.k==="coach")return s;return s.replace(/\bcoaching\b/g,p.act).replace(/\bCoaching\b/g,p.act[0].toUpperCase()+p.act.slice(1)).replace(/\bcoaches\b/g,p.many).replace(/\bprofessional coach\b/g,"professional "+p.n.toLowerCase()).replace(/\bI coach\b/g,p.k==="speaker"?"I speak":p.k==="trainer"?"I train":p.k==="facilitator"?"I facilitate":p.k==="mentor"?"I mentor":p.k==="mc"?"I host":"I consult").replace(/\bcoach\b/g,p.n.toLowerCase());}
 // title-case variant for menu labels ("Coach Signature" -> "Speaker Signature"); leaves DeoCoach and names alone
 const PW_KEEP=["Executive coaching","List yourself (coaches & consultants)","List yourself (coaches, consultants, speakers & MCs)","Find a Coach or Consultant","Find a Speaker","Find an MC or Host","Book David to speak"];
+// ---- whole-page wording: when the main focus is not coaching, tool pages speak to that profession ----
+const PW_VIEWS=new Set(["home","start","join","founding50","member","free","fas","clients","backcast","power","scenarios","game","caplib","methods","templates","governance","profile","signature","ladder","income","value","dvprice","dvpulse","dvstreams","dvyear","dvstory","brand","funnel","stuck","toolkit","mentor","bizdev"]);
+const PW_PROTECT=["Executive coaching","executive coaching","Coach David","Coach Lanre","DeoCoach","deocoach","CoachCoCreation"];
+function pwText(s){const p=PRO();if(p.k==="coach"||!/oach|OACH/.test(s))return s;
+ const hold=[];PW_PROTECT.forEach(w=>{s=s.split(w).join("\u0001"+(hold.push(w)-1)+"\u0002");});
+ const Cap=x=>x[0].toUpperCase()+x.slice(1);
+ s=pw(s).replace(/\bCoaches\b/g,Cap(p.many)).replace(/\bCoach\b/g,p.n).replace(/\bCOACHING\b/g,p.act.toUpperCase()).replace(/\bCOACHES\b/g,p.many.toUpperCase()).replace(/\bCOACH\b/g,p.n.toUpperCase());
+ s=s.replace(/\b(\w+), \1\b/g,"$1").replace(/\b(\w+) (and|or|&) \1\b/g,"$1").replace(/\b(\w+ \w+) (and|or|&) \1\b/g,"$1");
+ return s.replace(/\u0001(\d+)\u0002/g,(m,i)=>hold[+i]);}
+function tailorWords(root,view){if(!root||PRO().k==="coach"||!PW_VIEWS.has(view))return;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const e=n.parentElement;if(!e||/^(SCRIPT|STYLE|TEXTAREA)$/.test(e.tagName)||e.closest("[data-keep]"))return NodeFilter.FILTER_REJECT;return /oach|OACH/.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP;}});
+ const L=[];while(w.nextNode())L.push(w.currentNode);L.forEach(n=>{const v=pwText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;});
+ root.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(e=>{const v=pwText(e.placeholder);if(v!==e.placeholder)e.placeholder=v;});}
 function pwT(s){const p=PRO();if(p.k==="coach"||PW_KEEP.includes(s))return s;return pw(s).replace(/^Coach\b/,p.n).replace(/\bCoaching Academies\b/,"Academies & Training Institutes");}
 
 // ---- the welcome gate: David welcomes you, you say who you are, you enter (with the welcome score) ----
@@ -190,7 +203,7 @@ function subBarOff(){return /^#(join|coaching|member|acw|founding50|lcan|coaches
 async function subBar(){if(subBarOff()){const b=document.getElementById("subbar");if(b)b.remove();document.body.classList.remove("hasbar");return;}document.body.classList.add("hasbar");
  let b=document.getElementById("subbar");if(!b){b=document.createElement("div");b.id="subbar";b.setAttribute("role","region");b.setAttribute("aria-label","Free opportunity emails");document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add("in"));}
  const n=await intelCount();
- b.innerHTML=`<div class="sbin"><div class="sbt"><b>🎁 Free: The AI &amp; Automation Starter Kit for Coaches</b> + weekly conferences, tenders and calls for ${esc(PRO().many)} in ${esc(subCountry())}${n?` · <span class="sbn">${n} new found this week</span>`:""}</div>
+ b.innerHTML=`<div class="sbin"><div class="sbt"><b>🎁 Free: The AI &amp; Automation Starter Kit for ${esc(PRO().many[0].toUpperCase()+PRO().many.slice(1))}</b> + weekly conferences, tenders and calls for ${esc(PRO().many)} in ${esc(subCountry())}${n?` · <span class="sbn">${n} new found this week</span>`:""}</div>
  <form class="sbf" onsubmit="event.preventDefault();sbGo()"><label for="sbem" class="sr">Email</label><input id="sbem" type="email" autocomplete="email" placeholder="your@email.com" required><button class="btn" type="submit">Send it to me ▸</button></form>
  <button class="sbx" aria-label="Hide for 3 days" onclick="S.subHide=Date.now()+3*864e5;save();document.getElementById('subbar').remove();document.body.classList.remove('hasbar')">✕</button></div><div class="sbc small" id="sbmsg">By subscribing you agree to receive DeoCoach opportunity emails. Unsubscribe in one click.</div>`;}
 async function sbGo(){const m=document.getElementById("sbmsg");m.textContent="Subscribing…";const e=await quickSub(document.getElementById("sbem").value,"weekly","bar");if(e){m.textContent=e;return;}const t=document.createElement("div");t.className="whoov";t.id="subov";t.onclick=closeAlerts;t.innerHTML=`<div class="gwrap"><div class="gcard subcard" onclick="event.stopPropagation()"><div class="gbody"><div class="gk">YOU'RE IN</div><h2>Your Starter Kit is ready</h2><p class="gp">Your weekly opportunities start with the next digest. All ${FREEBIES.length} free tools are now unlocked.</p><div class="flex" style="gap:10px;flex-wrap:wrap"><a class="btn genter" href="free/ai-automation-starter-kit.html" target="_blank" rel="noopener" onclick="closeAlerts()">Open the Starter Kit ▸</a><a class="btn ghost" href="#founding50" onclick="closeAlerts()">★ Join the Founding 100</a></div></div></div></div>`;document.body.appendChild(t);}
