@@ -6,7 +6,7 @@ const { mail, esc, wrap } = require("../lib/mail");
 const { PLANS, ACW } = require("../lib/plans");
 const clip = (s, n) => String(s || "").trim().slice(0, n);
 const KINDS = ["acw", "exec", "member", "bank", "speak"];
-const PROS_OK = ["coach", "trainer", "facilitator", "mentor", "speaker", "consultant"];
+const PROS_OK = ["coach", "trainer", "facilitator", "mentor", "speaker", "mc", "consultant"];
 const SEG = { nation: "Nation or government", board: "Board or executive team", leader: "Leader or founder", coach: "Coach, trainer or advisor", consultant: "Consultant or consulting firm", consulting: "Client seeking consulting services", org: "Organisation" };
 module.exports = async (req, res) => {
   const e = process.env, { SUPABASE_URL: url, SUPABASE_SERVICE_KEY: key } = e;

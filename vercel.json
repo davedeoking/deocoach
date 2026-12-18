@@ -13,6 +13,10 @@
       "schedule": "30 */3 * * *"
     },
     {
+      "path": "/api/intel?cron=1&task=pros",
+      "schedule": "0 1-23/3 * * *"
+    },
+    {
       "path": "/api/remind?what=acw&when=eve",
       "schedule": "0 8 24 11 *"
     },
@@ -43,6 +47,51 @@
     }
   },
   "redirects": [
+    {
+      "source": "/facilitator-opportunities",
+      "destination": "/#cityopps",
+      "permanent": false
+    },
+    {
+      "source": "/trainer-opportunities",
+      "destination": "/#cityopps",
+      "permanent": false
+    },
+    {
+      "source": "/city-opportunities",
+      "destination": "/#cityopps",
+      "permanent": false
+    },
+    {
+      "source": "/opportunities-by-city",
+      "destination": "/#cityopps",
+      "permanent": false
+    },
+    {
+      "source": "/list-mc",
+      "destination": "/#listmc",
+      "permanent": false
+    },
+    {
+      "source": "/hosts",
+      "destination": "/#mcs",
+      "permanent": false
+    },
+    {
+      "source": "/find-an-mc",
+      "destination": "/#mcs",
+      "permanent": false
+    },
+    {
+      "source": "/mc",
+      "destination": "/#mcs",
+      "permanent": false
+    },
+    {
+      "source": "/mcs",
+      "destination": "/#mcs",
+      "permanent": false
+    },
     {
       "source": "/calls-for-speakers",
       "destination": "/#speakopps",

@@ -80,6 +80,9 @@ function dsSend(ev){ev.preventDefault();const f=ev.target,g=n=>{const x=f.queryS
 /* ---------- Find a Speaker ---------- */
 V.speakers=()=>{CO.pro="speaker";return V.coaches();};
 V.listspeaker=()=>{CO.listPro="speaker";return V.listme();};
+V.mcs=()=>{CO.pro="mc";return V.coaches();};
+V.listmc=()=>{CO.listPro="mc";return V.listme();};
+const MC_TYPES=["Conferences and summits","Awards and gala nights","Corporate events and launches","Panels and moderation","Church and ministry events","Government and diplomatic events","Weddings and celebrations","Festivals and concerts","Podcasts, radio and TV","Virtual and hybrid events","Bilingual or multilingual MC"];
 
 /* ---------- Stage Desk: DeoStage for every speaker ---------- */
 S.stg=Object.assign({talks:[],pipe:[],briefs:[]},S.stg||{});
@@ -179,50 +182,64 @@ V["stage-david"]=()=>{if(!S.stg.talks.length){S.stg.talks=DS_TALKS.map(t=>({t:t.
 // The engine (api/intel.js ?task=speak, every 3 hours) sweeps one city at a time for calls for speakers, keynote and panel slots,
 // TEDx nominations, events that book speakers, and podcasts inviting guests; city harvests tagged for speakers join them.
 // Live scouts run by any speaker are saved back to the shared engine, so every city gets richer.
-let SPO={items:null,engine:null,msg:"",city:"",reg:"",how:"",soon:false,q:"",scout:{},smsg:{},tend:{},tmsg:{},amsg:""};
+let SPO={pro:"speaker",items:null,engine:null,msg:"",city:"",reg:"",how:"",soon:false,q:"",scout:{},smsg:{},tend:{},tmsg:{},amsg:""};
+// Who the page is for: each profession gets its own events and calls from the shared engine.
+const SPO_FOR=[["speaker","Speakers","speaking"],["mc","MCs & hosts","MC and hosting"],["trainer","Trainers","training"],["facilitator","Facilitators","facilitation"],["coach","Coaches","coaching"],["mentor","Mentors","mentoring"],["consultant","Consultants","consulting"]];
+const spoFor=()=>SPO_FOR.find(f=>f[0]===SPO.pro)||SPO_FOR[0];
+const spoSpeaking=()=>SPO.pro==="speaker"||SPO.pro==="mc";
+const SPO_SCOUT={speaker:"calls for speakers, keynote and panel slots, TEDx nominations, events that book external speakers, and podcasts inviting guests",
+ mc:"events seeking an MC, master of ceremonies, compère, host or moderator: conferences, summits, galas, awards nights, launches and church conventions",
+ trainer:"calls for trainers and workshop leaders, learning and development and HR conferences, and training or capacity-building programmes that hire outside trainers",
+ facilitator:"calls for facilitators, strategy retreats, design and innovation events, facilitation conferences (such as IAF) and programmes that hire facilitators",
+ coach:"coaching conferences (ICF, EMCC, Association for Coaching), HR and leadership summits, and programmes that hire outside coaches",
+ mentor:"accelerator and incubator mentor calls, mentoring programmes, founder and youth summits that recruit mentors",
+ consultant:"industry summits, investment and sector conferences, and events where consultants win work"};
+const SPO_TKW={speaker:["keynote speaker conference","facilitator conference workshop"],mc:["master of ceremonies event","event host moderator"],trainer:["training workshop capacity building","trainer course delivery"],facilitator:["facilitation workshop strategy","facilitator retreat"],coach:["coaching leadership programme","executive coaching"],mentor:["mentoring programme","accelerator mentor"],consultant:["consultancy consulting advisory","technical assistance"]};
+function spoSetPro(k){SPO._chose=1;SPO.pro=k;SPO.items=null;SPO.how="";SPO.scout={};SPO.smsg={};SPO.tend={};SPO.tmsg={};render();}
 const SPO_REG=[["","All regions"],["ng","Nigeria"],["af","Rest of Africa"],["uk","UK & Ireland"],["eu","Europe"],["na","North America"],["me","Middle East"],["as","Asia & Pacific"],["la","Latin America"]];
-const SPO_HOW={cfp:"Call for speakers",apply:"Apply to speak",nominate:"Speaker nominations",invite:"Books speakers",podcast:"Podcast or show"};
+const SPO_HOW={cfp:"Call for speakers",apply:"Apply to speak",nominate:"Speaker nominations",invite:"Books speakers",podcast:"Podcast or show",mc:"Seeks an MC or host",attend:"Industry event"};
+const spoHowName=h=>spoSpeaking()?SPO_HOW[h]:({cfp:"Call for proposals",apply:"Apply to take part",invite:"Hires outside professionals",attend:"Industry event"})[h]||SPO_HOW[h];
 const SPO_HOME=["london","lagos","cardiff","manchester","abuja","birmingham","nairobi","accra"];
 const spoAll=()=>typeof AF_CITIES!=="undefined"&&typeof CITIES_GL!=="undefined"?AF_CITIES.concat(CITIES_GL):CITIES; // every city, whichever edition is on
 const spoCity=id=>spoAll().find(c=>c.id===id);
 function spoReg(c){const k=(c&&c.c)||"";if(k==="Nigeria")return"ng";if(["United Kingdom","Ireland"].includes(k))return"uk";if(["France","Netherlands","Germany","Switzerland","Belgium"].includes(k))return"eu";if(["United States","Canada"].includes(k))return"na";if(["United Arab Emirates","Saudi Arabia","Qatar"].includes(k))return"me";if(["India","Singapore","Australia"].includes(k))return"as";if(k==="Brazil")return"la";return"af";}
 function spoMap(e){const c=spoCity(e.city)||{},tag=p=>((e.niches||[]).find(x=>String(x).startsWith(p))||"").slice(p.length);
- const how=tag("how:")||(/speaker|keynote|call for|cfp|panel|podcast|tedx/i.test(`${e.name} ${e.audience||""}`)?"invite":"");
+ const how=tag("how:")||(/\bmc\b|emcee|master of ceremon|compere|compère|host(ed)? by|moderator/i.test(`${e.name} ${e.audience||""}`)?"mc":"")||(/speaker|keynote|call for|cfp|panel|podcast|tedx/i.test(`${e.name} ${e.audience||""}`)?"invite":"");
  return {id:"sp"+e.id,kind:"event",src:e.kind==="speak"?"Speaking engine":e.kind==="crowd"?"Found by a speaker's scout":"DeoCoach intelligence",title:e.name,city:c.n||"",cid:e.city,country:c.c||"",start:e.start_date,deadline:tag("dl:"),how,url:e.url||"",audience:e.audience||"",why:how?"call for speakers "+(SPO_HOW[how]||""):"",mag:e.mag,org:e.venue||""};}
-async function spoLoad(){SPO.items=[];SPO.msg="Loading speaking opportunities across 56 cities…";render();
- try{const r=await fetch("/api/intel?pro=speaker");const j=await r.json();if(!r.ok)throw 0;SPO.engine=j.engine||null;SPO.items=(j.items||[]).filter(e=>e.name&&e.kind!=="date_update"&&spoCity(e.city)).map(spoMap).map(stgScore);SPO.msg="";}
+async function spoLoad(){SPO.items=[];SPO.msg="Loading "+spoFor()[2]+" opportunities across 56 cities…";render();
+ try{const r=await fetch("/api/intel?pro="+SPO.pro);const j=await r.json();if(!r.ok)throw 0;SPO.engine=j.engine||null;SPO.items=(j.items||[]).filter(e=>e.name&&e.kind!=="date_update"&&spoCity(e.city)).map(spoMap).map(stgScore);SPO.msg="";}
  catch(e){SPO.items=[];SPO.msg="Speaking opportunities load when DeoCoach runs on its own site.";}render();}
 function spoShown(list){const q=stgNorm(SPO.q).trim(),soon=Date.now()+30*864e5;
  return list.filter(o=>(!SPO.reg||spoReg(spoCity(o.cid)||{c:o.country})===SPO.reg)&&(!SPO.how||o.how===SPO.how)&&(!SPO.soon||(Date.parse(o.deadline||o.start)||0)<=soon)&&(!q||stgNorm([o.title,o.org,o.audience,o.city,o.country].join(" ")).includes(" "+q))).sort((a,b)=>b.fit-a.fit);}
-function spoCard(o){const h=o.how&&SPO_HOW[o.how];return stgCard(o).replace('<b>',`${h?`<span class="pill" style="margin-right:6px">${esc(h)}</span>`:""}<b>`);}
+function spoCard(o){const h=o.how&&spoHowName(o.how);return stgCard(o).replace('<b>',`${h?`<span class="pill" style="margin-right:6px">${esc(h)}</span>`:""}<b>`);}
 async function spoScout(cid){const c=spoCity(cid);if(!c)return;SPO.scout[cid]=null;SPO.smsg[cid]="The scout is searching the web for "+c.n+" (up to a minute)…";render();
  const theme=S.stg.talks.length?S.stg.talks.slice(0,4).map(t=>t.t).join("; "):"leadership, the future, AI, careers, money and faith";
- try{const r=await fetch("/api/events",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({city:c.n,country:c.c,niche:`calls for speakers, keynote and panel slots, TEDx nominations, events that book external speakers, and podcasts inviting guests, on: ${theme}`,pro:"speaker",months:12})});const j=await r.json();
+ try{const r=await fetch("/api/events",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({city:c.n,country:c.c,niche:`${SPO_SCOUT[SPO.pro]||SPO_SCOUT.speaker}, on: ${theme}`,pro:SPO.pro,months:12})});const j=await r.json();
   if(!r.ok){SPO.smsg[cid]=r.status===429?"The scout is busy: try again shortly.":"The scout could not be reached.";SPO.scout[cid]=[];}
-  else{const ev=(j.events||[]).filter(e=>e&&e.name);SPO.scout[cid]=ev.map((e,i)=>stgScore({id:"ss"+cid+Date.now()+i,kind:"scout",src:"Live AI scout",title:e.name,city:c.n,cid,country:c.c,start:e.start,url:e.url,audience:e.audience,why:"speaker "+(e.why||""),how:"invite",org:e.venue||""})).sort((a,b)=>b.fit-a.fit);
+  else{const ev=(j.events||[]).filter(e=>e&&e.name);SPO.scout[cid]=ev.map((e,i)=>stgScore({id:"ss"+cid+Date.now()+i,kind:"scout",src:"Live AI scout",title:e.name,city:c.n,cid,country:c.c,start:e.start,url:e.url,audience:e.audience,why:(spoSpeaking()?"speaker ":"")+(e.why||""),how:SPO.pro==="mc"?"mc":spoSpeaking()?"invite":"attend",org:e.venue||""})).sort((a,b)=>b.fit-a.fit);
    SPO.smsg[cid]=ev.length?`${ev.length} found and added to the shared engine for ${c.n}.`:"Nothing reliable found this time.";
-   ev.filter(e=>/^\d{4}-\d{2}-\d{2}$/.test(String(e.start||""))).forEach(e=>fetch("/api/intel",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"add",event:{name:e.name,start:e.start,end:e.end,venue:e.venue,url:e.url,audience:e.audience,city:cid,pro:"speaker",how:"invite"}})}).catch(()=>{}));}}
+   ev.filter(e=>/^\d{4}-\d{2}-\d{2}$/.test(String(e.start||""))).forEach(e=>fetch("/api/intel",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"add",event:{name:e.name,start:e.start,end:e.end,venue:e.venue,url:e.url,audience:e.audience,city:cid,pro:SPO.pro,how:SPO.pro==="mc"?"mc":spoSpeaking()?"invite":"attend"}})}).catch(()=>{}));}}
  catch(e){SPO.smsg[cid]="The scout could not be reached.";SPO.scout[cid]=[];}render();}
 async function spoTenders(cid){const c=spoCity(cid);if(!c)return;SPO.tend[cid]=null;SPO.tmsg[cid]="Searching tenders, EOIs and jobs in "+c.c+"…";render();
- try{const kws=["keynote speaker conference","facilitator conference workshop"],rs=await Promise.all(kws.map(k=>fetch(`/api/opps?country=${encodeURIComponent(c.c)}&kw=${encodeURIComponent(k)}`).then(r=>r.ok?r.json():{items:[]})));const seen=new Set(),out=[];
+ try{const kws=SPO_TKW[SPO.pro]||SPO_TKW.speaker,rs=await Promise.all(kws.map(k=>fetch(`/api/opps?country=${encodeURIComponent(c.c)}&kw=${encodeURIComponent(k)}`).then(r=>r.ok?r.json():{items:[]})));const seen=new Set(),out=[];
   rs.forEach(j=>(j.items||[]).forEach(e=>{if(!e.title||seen.has(e.url))return;seen.add(e.url);out.push(stgScore({id:"st"+String(e.url||e.title).replace(/[^A-Za-z0-9]/g,"").slice(-40),kind:"tender",src:e.src||"Tender",title:e.title,org:e.org,country:e.country||c.c,city:"",cid,deadline:e.deadline||"",start:e.date||"",url:e.url}));}));
   SPO.tend[cid]=out.sort((a,b)=>b.fit-a.fit);SPO.tmsg[cid]=out.length?"":"No open tenders for speaking or facilitation in "+c.c+" right now.";}
  catch(e){SPO.tend[cid]=[];SPO.tmsg[cid]="Tender search switches on when DeoCoach runs on its own site.";}render();}
 async function spoAlerts(){const em=(document.getElementById("spoem")||{}).value||"",cs=[...document.getElementById("spocs").selectedOptions].map(o=>o.value).slice(0,5),cad=document.getElementById("spocd").value,ok=document.getElementById("spook").checked;
  if(!ok){SPO.amsg="Please tick the consent box.";return render();}if(!/^\S+@\S+\.\S+$/.test(em.trim())){SPO.amsg="Add a valid email.";return render();}
- const kw="keynote speaker conference";S.alerts={email:em.trim(),countries:cs,kw,cadence:cad};save();
+ const kw=(SPO_TKW[SPO.pro]||SPO_TKW.speaker)[0];S.alerts={email:em.trim(),countries:cs,kw,cadence:cad};save();
  try{const r=await fetch("/api/subscribe",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:em.trim(),countries:cs,kw,cadence:cad,consent:true})});if(!r.ok)throw 0;S.subbed=em.trim();save();if(typeof track==="function")track("sub");SPO.amsg="✓ Speaking alerts switched on.";}
  catch(e){SPO.amsg="Alerts switch on when DeoCoach runs on its own site.";}render();}
 function spoHTML(){if(SPO.items===null)setTimeout(spoLoad,0);
- const all=SPO.items||[],shown=spoShown(all),eng=SPO.engine&&SPO.engine.speaking,nx=SPO.engine&&spoCity(SPO.engine.speakNext),lastC=eng&&eng.task?eng.task.replace(/^speaking /,""):"";
+ const all=SPO.items||[],shown=spoShown(all),eng=SPO.engine&&(spoSpeaking()?SPO.engine.speaking:SPO.engine.industry),nx=SPO.engine&&spoCity(spoSpeaking()?SPO.engine.speakNext:SPO.engine.industryNext),lastC=eng&&eng.task?eng.task.replace(/^(speaking|industry) /,""):"",F=spoFor(),engN=spoSpeaking()?"speaking engine":"industry engine";
  const ago=t=>{const m=Math.round((Date.now()-Date.parse(t))/6e4);return m<60?m+" min ago":m<2880?Math.round(m/60)+" h ago":Math.round(m/1440)+" days ago";};
  const filt=`<div class="card flex" style="gap:14px;align-items:flex-end;flex-wrap:wrap;padding:14px">
   <label class="small">Region<select onchange="SPO.reg=this.value;render()">${SPO_REG.map(r=>`<option value="${r[0]}" ${SPO.reg===r[0]?"selected":""}>${r[1]}</option>`).join("")}</select></label>
-  <label class="small">Type<select onchange="SPO.how=this.value;render()"><option value="">All types</option>${Object.entries(SPO_HOW).map(([k,n])=>`<option value="${k}" ${SPO.how===k?"selected":""}>${n}</option>`).join("")}</select></label>
+  <label class="small">Type<select onchange="SPO.how=this.value;render()"><option value="">All types</option>${Object.entries(SPO_HOW).filter(([k])=>spoSpeaking()?k!=="attend":["cfp","apply","invite","attend"].includes(k)).map(([k])=>[k,spoHowName(k)]).map(([k,n])=>`<option value="${k}" ${SPO.how===k?"selected":""}>${n}</option>`).join("")}</select></label>
   <label class="small">Search<input value="${esc(SPO.q)}" placeholder="e.g. AI, church, bank" onchange="SPO.q=this.value;render()"></label>
   <label class="small flex" style="gap:6px;text-transform:none"><input type="checkbox" ${SPO.soon?"checked":""} onchange="SPO.soon=this.checked;render()"> Closing or happening within 30 days</label>
   <button class="btn ghost sm" onclick="spoLoad()">Refresh</button></div>`;
- const engine=`<p class="small muted">${eng?`The speaking engine sweeps one city every three hours. Last sweep: <b>${esc(lastC)}</b>, ${ago(eng.last)}${nx?` · next: <b>${esc(nx.n)}</b>`:""}. `:`The speaking engine sweeps one city every three hours, starting with London, Lagos, Cardiff and Manchester. `}${all.length?`<b>${all.length}</b> live speaking opportunities across <b>${new Set(all.map(o=>o.cid)).size}</b> cities.`:""} Every live scout you run is added for all speakers.${S.stg.talks.length?"":` <a href="#stage" onclick="STG.tab='talks'">Add your talks</a> for sharper fit scores.`}</p>`;
+ const engine=`<p class="small muted">${eng?`The ${engN} sweeps one city every three hours. Last sweep: <b>${esc(lastC)}</b>, ${ago(eng.last)}${nx?` · next: <b>${esc(nx.n)}</b>`:""}. `:`The ${engN} sweeps one city every three hours, starting with London, Lagos, Cardiff and Manchester; the city sweeps add more for every profession. `}${all.length?`<b>${all.length}</b> live ${esc(F[2])} opportunities across <b>${new Set(all.map(o=>o.cid)).size}</b> cities.`:""} Every live scout you run is added for all ${esc(F[1].toLowerCase())}.${S.stg.talks.length?"":` <a href="#stage" onclick="STG.tab='talks'">Add your talks</a> for sharper fit scores.`}</p>`;
  if(SPO.city){const c=spoCity(SPO.city)||{n:SPO.city,c:""},cid=SPO.city,list=spoShown(all.filter(o=>o.cid===cid)),sc=SPO.scout[cid],tn=SPO.tend[cid];
   const g=encodeURIComponent,y=new Date().getFullYear()+(new Date().getMonth()>8?1:0);
   return `<div class="card"><a href="javascript:void 0" onclick="SPO.city='';render()">◂ All cities</a><div class="kicker" style="margin-top:8px">SPEAKING OPPORTUNITIES · ${esc(c.c.toUpperCase())}</div><h2 style="margin:.2rem 0">${esc(c.n)}</h2>
@@ -244,6 +261,9 @@ function spoHTML(){if(SPO.items===null)setTimeout(spoLoad,0);
    <div><label>How often</label><select id="spocd"><option value="daily">Daily</option><option value="weekly" ${(S.alerts||{}).cadence==="weekly"?"selected":""}>Weekly (Mondays)</option></select></div></div>
    <label class="flex small" style="text-transform:none;margin-top:10px"><input type="checkbox" id="spook"> I agree to receive speaking-opportunity emails from DeoCoach and can unsubscribe at any time.</label>
    <button class="btn" style="margin-top:8px" onclick="spoAlerts()">Switch on speaking alerts</button>${SPO.amsg?`<p class="small">${esc(SPO.amsg)}</p>`:""}</div>`;}
-V.speakopps=()=>`<div class="card"><div class="kicker">SPEAKING OPPORTUNITIES · 56 CITIES</div><h1 style="margin:.3rem 0">Every stage worth pitching, city by city</h1>
- <p class="lead">Calls for speakers, keynote and panel slots, TEDx nominations, events that book speakers, podcasts inviting guests, and tenders that buy speaking: gathered across Africa, the UK and the world's hubs, the same way the Opportunity Desk gathers consulting work. Open a city, scout it live, add what fits to your Stage Desk pipeline and draft the pitch.</p>
- <div class="flex" style="gap:10px;flex-wrap:wrap"><a class="btn ghost sm" href="#stage">Stage Desk ▸</a><a class="btn ghost sm" href="#opps">Opportunity Desk (consulting and tenders) ▸</a><a class="btn ghost sm" href="#listspeaker">List yourself as a speaker ▸</a></div></div>${spoHTML()}${stgPitchHTML()}`;
+function spoPage(){const F=spoFor(),sp=spoSpeaking();return `<div class="card"><div class="kicker">OPPORTUNITIES BY CITY · 56 CITIES · FOR ${esc(F[1].toUpperCase())}</div><h1 style="margin:.3rem 0">${sp?"Every stage worth pitching, city by city":"Every room worth being in, city by city"}</h1>
+ <p class="lead">${SPO.pro==="mc"?"Conferences, galas, awards nights, launches and conventions looking for an MC, host or moderator":sp?"Calls for speakers, keynote and panel slots, TEDx nominations, events that book speakers and podcasts inviting guests":"Industry events, conferences, calls for proposals and programmes that hire "+esc(F[1].toLowerCase())}, plus tenders that pay for the work: gathered across Africa, the UK and the world's hubs, the same way the Opportunity Desk gathers consulting work. Open a city, scout it live, add what fits to your pipeline and draft the pitch.</p>
+ <div class="seg cochips" role="group" aria-label="For" style="margin:6px 0 10px">${SPO_FOR.map(([k,n])=>`<button class="${SPO.pro===k?"on":""}" onclick="spoSetPro('${k}')">${n}</button>`).join("")}</div>
+ <div class="flex" style="gap:10px;flex-wrap:wrap"><a class="btn ghost sm" href="#stage">Stage Desk ▸</a><a class="btn ghost sm" href="#opps">Opportunity Desk (tenders and jobs) ▸</a><a class="btn ghost sm" href="#events">Events Radar ▸</a><a class="btn ghost sm" href="${SPO.pro==="mc"?"#listmc":sp?"#listspeaker":"#listme"}">List yourself free ▸</a></div></div>${spoHTML()}${stgPitchHTML()}`;}
+V.cityopps=()=>{if(!SPO._chose){const k=(S.pros||[])[0];if(k&&SPO_FOR.some(f=>f[0]===k))SPO.pro=k;}return spoPage();};
+V.speakopps=()=>{if(!SPO._chose&&!spoSpeaking())SPO.pro="speaker";return spoPage();};

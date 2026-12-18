@@ -6,7 +6,8 @@ const PROS=[
  {k:"trainer",n:"Trainer",many:"trainers",act:"training",ic:"▲",d:"Corporate training, learning & development, workshops and certification",kw:"training OR \"capacity building\" OR workshop"},
  {k:"facilitator",n:"Facilitator",many:"facilitators",act:"facilitation",ic:"◎",d:"Strategy days, retreats, workshops and group processes",kw:"facilitator OR facilitation OR workshop"},
  {k:"mentor",n:"Mentor",many:"mentors",act:"mentoring",ic:"☯",d:"Mentoring programmes, accelerators and leadership pipelines",kw:"mentoring OR mentor OR accelerator"},
- {k:"speaker",n:"Speaker",many:"speakers",act:"speaking",ic:"✷",d:"Keynotes, conferences, panels, MC and moderation",kw:"\"call for speakers\" OR keynote OR speaker"},
+ {k:"speaker",n:"Speaker",many:"speakers",act:"speaking",ic:"✷",d:"Keynotes, conferences, panels and podcasts",kw:"\"call for speakers\" OR keynote OR speaker"},
+ {k:"mc",n:"MC & Host",many:"MCs and hosts",act:"hosting",ic:"❂",d:"Masters of ceremonies, compères, event and awards hosts, and moderators",kw:"\"master of ceremonies\" OR emcee OR compere OR \"event host\" OR moderator"},
  {k:"consultant",n:"Consultant",many:"consultants",act:"consulting",ic:"⬡",d:"Strategy, management, transformation, GRC, AI and organisational development consulting",kw:"consultant OR consultancy OR \"consulting services\" OR advisory OR \"technical assistance\""}];
 const proBy=k=>PROS.find(p=>p.k===k)||PROS[0];
 if(!Array.isArray(S.pros)||!S.pros.length)S.pros=["coach"];
@@ -165,7 +166,7 @@ track("visit");window.addEventListener("hashchange",()=>{VPAGES++;track("view");
 
 // ---- quick subscribe: weekly opportunities by email, from the welcome card or the header ----
 function subCountry(){const c=typeof cityById==="function"&&S.profile&&cityById(S.profile.cityId);return c?c.c:(S.ed==="africa"?"Nigeria":"United Kingdom");}
-function subKw(){return ({coach:"coaching leadership training",trainer:"training workshop capacity building",facilitator:"facilitation workshop strategy",mentor:"mentoring programme",speaker:"keynote speaker conference",consultant:"consultancy consulting advisory"})[PRO().k];}
+function subKw(){return ({coach:"coaching leadership training",trainer:"training workshop capacity building",facilitator:"facilitation workshop strategy",mentor:"mentoring programme",speaker:"keynote speaker conference",mc:"master of ceremonies event host moderator",consultant:"consultancy consulting advisory"})[PRO().k];}
 async function quickSub(email,cadence,where){email=String(email||"").trim();if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email))return "Please enter a valid email.";
  try{const r=await fetch("/api/subscribe",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email,consent:true,countries:[subCountry()],kw:subKw(),cadence:cadence||"weekly"})});
   if(!r.ok)return "Couldn't subscribe just now — please try again.";S.subbed=email;S.subHide=0;save();track("sub",{p:where||"modal"});const b=document.getElementById("subbar");if(b)b.remove();return "";}catch(e){return "Couldn't subscribe just now — please try again.";}}
