@@ -35,10 +35,6 @@
     {
       "path": "/api/remind?what=seminar&when=day",
       "schedule": "0 8 22 12 *"
-    },
-    {
-      "path": "/api/remind?what=seminar&when=link",
-      "schedule": "50 14 18 12 *"
     }
   ],
   "functions": {
