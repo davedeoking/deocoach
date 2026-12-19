@@ -663,7 +663,8 @@ function toast(t){const e=document.getElementById("toast");e.textContent=t;e.cla
 function setv(path,val,rerender){const p=path.split(".");let o=S;for(let i=0;i<p.length-1;i++){o[p[i]]=o[p[i]]||{};o=o[p[i]];}o[p[p.length-1]]=val;save();if(rerender)render();else updateChrome();}
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast("Copied");}catch(e){toast("Copy not allowed here — select and copy manually");}}
 function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
-const nicheById=id=>NICHES.find(n=>n.id===id);
+// Role-aware: when the person has picked a focus for a non-coach role, the base niche it maps to carries that focus's name.
+function nicheById(id){const n=NICHES.find(x=>x.id===id);let f=null;try{f=focusCur();}catch(e){}return n&&f&&f.m===id?Object.assign({},n,{n:f.n,focus:f.id,kw:f.kw}):n;}
 const cityById=id=>CITIES.find(c=>c.id===id);
 
 const LOOKS={"indaba": {"name": "Indaba", "tag": "Firelight, ochre and beadwork — the gathering", "bg": "rgb(26,15,9)", "acc": "rgb(232,146,54)", "head": "Gather. Listen. See where coaching is going."}, "royal": {"name": "Royal Horizon", "tag": "Navy night and old gold", "bg": "rgb(7,13,36)", "acc": "rgb(201,168,76)", "head": "See where coaching is going \u2014 and get there first."}, "constellation": {"name": "Constellation", "tag": "Gold light on a violet sky", "bg": "rgb(5,6,17)", "acc": "rgb(236,219,170)", "head": "Every coach has a star map. Find yours."}, "savannah": {"name": "Savannah Gold", "tag": "Dusk over the savannah", "bg": "rgb(24,13,8)", "acc": "rgb(232,164,64)", "head": "The future belongs to coaches who move early."}, "kente": {"name": "Kente Royale", "tag": "Bold gold, emerald and crimson", "bg": "rgb(8,8,8)", "acc": "rgb(245,192,32)", "head": "Bold coaches build Africa's future."}, "adire": {"name": "Adire Indigo", "tag": "Indigo cloth and silver", "bg": "rgb(9,15,46)", "acc": "rgb(204,218,255)", "head": "Read the patterns. Weave your future."}, "emerald": {"name": "Emerald Boardroom", "tag": "Private-bank calm", "bg": "rgb(10,30,25)", "acc": "rgb(216,192,134)", "head": "Coaching, examined with care."}, "couture": {"name": "Couture", "tag": "Fashion-magazine luxury", "bg": "rgb(10,10,10)", "acc": "rgb(234,100,30)", "head": "The art of the coaching business."}, "ivory": {"name": "Ivory Gallery", "tag": "Light, airy and gilded", "bg": "rgb(250,246,236)", "acc": "rgb(146,108,26)", "head": "Your gift, made visible and valuable."}, "aurora": {"name": "Aurora", "tag": "Northern lights and glass", "bg": "rgb(5,11,18)", "acc": "rgb(128,244,220)", "head": "Find the coach you were made to be."}};
@@ -805,7 +806,7 @@ AFTER.home=()=>startGlobe("heroGlobe",{yr:5,niche:"all",labels:6});
 V.atlas=()=>{const s=S.sonar;const R=cityRank(s.yr,s.niche);const sel=s.city?cityById(s.city):null;const nsel=s.niche==="all"?null:nicheById(s.niche);
  return `<div class="card"><h1>Horizon Atlas</h1><p class="lead">A panoramic view of where opportunity for ${esc(PRO().many)} is likely to rise across ${ED().region} over 10 years. Drag to turn the globe, scroll or use + and − to zoom, and tap a city: the engine flies in and deploys a plan for you.</p>
  <div class="grid g2"><div><label>Year ahead</label><div class="yearbar"><span class="yv">Year ${s.yr}</span><input type="range" min="1" max="10" value="${s.yr}" oninput="S.sonar.yr=+this.value;save();render()"></div></div>
- <div><label>Niche</label><select onchange="S.sonar.niche=this.value;save();render()"><option value="all">All niches (each city's strongest)</option>${NICHES.map(n=>`<option value="${n.id}" ${s.niche===n.id?"selected":""}>${n.n}</option>`).join("")}</select></div></div></div>
+ <div><label>${focusLabel().replace("Your ","").replace(/^./,c=>c.toUpperCase())}</label><select onchange="focusPick(this.value,'sonar.niche')"><option value="all" ${s.niche==="all"?"selected":""}>All (each city's strongest)</option>${focusOptions(s.niche)}</select></div></div></div>
  <div class="sonar-layout"><div class="card" style="padding:10px"><div class="globe-wrap"><div class="globe-hud">◉ Horizon · Year ${s.yr} · ${nsel?esc(nsel.n):"all niches"}${sel?" · "+sel.n:""}</div>
   <div class="zoombar"><button onclick="S.sonar.power=!S.sonar.power;save();render()" title="Power Centres on/off" style="${s.power?"background:var(--quakeC);color:var(--onacc)":""}">⚡</button><button onclick="playYears()" title="Play years 1–10">▶</button><button onclick="zoomAtlas(1.4)" title="Zoom in">+</button><button onclick="zoomAtlas(1/1.4)" title="Zoom out">−</button><button onclick="zoomAtlas(0);S.sonar.city=null;save();render()" title="Whole continent">⟲</button></div>
   <canvas id="atlasGlobe" height="580"></canvas></div>
@@ -900,7 +901,7 @@ V.income=()=>{const o=S.offer,c=S.profile.cur,R=num(o.rate);const n=nicheById(o.
  const offers=R?[["Entry","Clarity Session (single session)",R,"The person being coached","Lowers the risk of a first yes"],["Core","6-week Signature Programme",R*6*.9,"Individuals, parents, small business owners","Your main income engine"],["Group","Cohort of 8–12 (per seat)",R*2,"Groups, associations, churches","~10 seats = "+money(R*20,c)],["Corporate",n.n+" programme for a team",R*24,n.payer,"Invoice the budget holder, not the participant"],["Premium","3-month 1:1 retainer",R*12*1.2,"Senior leaders, founders","Needs proof in your Proof Vault"]]:[];
  return `<div class="card"><h1>Capability to Income</h1><div class="ladder">${["Capability","Proof","Offer","Buyer","Channel","Price","Income","Repeat"].map(x=>`<span>${x}</span>`).join("")}</div>
  <h2 style="margin-top:14px">1 · Offer Forge</h2><div class="grid g3"><div><label>Lead competency</label><select onchange="setv('offer.comp',this.value,true)"><option value="">— choose —</option>${COMPS.map(x=>`<option value="${x[0]}" ${o.comp===x[0]?"selected":""}>${x[1]}</option>`).join("")}</select></div>
- <div><label>Niche</label><select onchange="setv('offer.niche',this.value,true)">${NICHES.map(x=>`<option value="${x.id}" ${n.id===x.id?"selected":""}>${x.n}</option>`).join("")}</select></div>
+ <div><label>${focusLabel().replace("Your ","").replace(/^./,c=>c.toUpperCase())}</label><select onchange="focusPick(this.value,'offer.niche')">${focusOptions(n.id)}</select></div>
  <div><label>My fee per session (${CUR[c]})</label><input type="number" value="${esc(o.rate)}" onchange="setv('offer.rate',this.value,true)"></div></div>
  ${R?`<table style="margin-top:14px"><tr><th>Tier</th><th>Offer</th><th>Price</th><th>Who pays</th><th>Note</th></tr>${offers.map(x=>`<tr><td><span class="pill">${x[0]}</span></td><td><b>${esc(x[1])}</b>${comp?`<div class="small">Built on your ${comp[1].toLowerCase()}</div>`:""}</td><td><b>${money(x[2],c)}</b></td><td class="small">${esc(x[3])}</td><td class="small">${x[4]}</td></tr>`).join("")}</table><div class="note">Core = 6 sessions less 10% · group seat = 2× session · corporate = 24× session · premium = 12 sessions + 20%. Adjust to your market.</div>`:'<p class="small">Enter your fee to generate your offers and price ladder.</p>'}</div>
  <div class="card"><h2>2 · Proof Vault</h2><textarea rows="4" placeholder="e.g. Ada — promoted to manager in 4 months; confidence 4→8/10" oninput="setv('proof',this.value)">${esc(S.proof)}</textarea></div>
@@ -1193,6 +1194,210 @@ async function sbGo(){const m=document.getElementById("sbmsg");m.textContent="Su
  window.addEventListener("hashchange",()=>{views++;if(views>=3)setTimeout(ask,1200);});setTimeout(ask,75000);})();
 function unlockCard(n,preview){return `<div class="unlock"><div class="ublur" aria-hidden="true">${preview.map(t=>`<div>${esc(t)}</div>`).join("")}</div><div class="ubox"><b>🔒 ${n} more opportunit${n===1?"y":"ies"} matched your search</b><p class="small" style="margin:.3rem 0 .6rem">Unlock them free — and get new ones every week by email.</p><form class="flex" style="gap:8px;flex-wrap:wrap" onsubmit="event.preventDefault();unlockGo()"><label for="ulem" class="sr">Email</label><input id="ulem" type="email" autocomplete="email" placeholder="your@email.com" required style="flex:1;min-width:200px"><button class="btn" type="submit">Unlock free ▸</button></form><p class="small" id="ulmsg" style="margin-top:6px">By unlocking you agree to receive DeoCoach opportunity emails. Unsubscribe any time.</p></div></div>`;}
 async function unlockGo(){const m=document.getElementById("ulmsg");m.textContent="Unlocking…";const e=await quickSub(document.getElementById("ulem").value,"weekly","unlock");if(e){m.textContent=e;return;}if(typeof loadOpps==="function")loadOpps();}
+
+// ===== Role focus: one shared "focus" layer so every feature speaks to every role =====
+// Each role (coach, consultant, trainer, facilitator, mentor, speaker, MC & host) has its own list of focus areas.
+// Every focus item maps to one of the engine's base niches (m), so the existing scoring, events, bodies and city
+// intelligence keep working unchanged, while every label, search and AI brief uses the role's own words.
+// A person picks a focus once per role; every page that asks "your focus" reads and writes the same choice.
+const FOCUS={
+ consultant:[
+  // Strategy, management and operations
+  ["strat","Strategy & corporate development","strategy consultant","exec"],
+  ["mgmt","Management & operations","management consultant","mgr"],
+  ["opex","Operational excellence, Lean & Six Sigma","operational excellence consultant","mgr"],
+  ["od","Organisational development & change","organisational development change management consultant","mgr"],
+  ["hr","HR, talent & reward","human resources consultant","mgr"],
+  ["search","Recruitment & executive search","executive search","career"],
+  ["learn","Learning & capacity building","capacity building consultant","mgr"],
+  ["pmo","Project, programme & PMO","project management consultant","mgr"],
+  ["ba","Business analysis & process improvement","business process consultant","mgr"],
+  ["qual","Quality, ISO & standards","quality management consultant","mgr"],
+  // Finance, accounting, tax and assurance
+  ["fin","Finance, accounting & tax","financial management consultant","money"],
+  ["acct","Accounting, IFRS & financial reporting","IFRS financial reporting consultant","money"],
+  ["audit","External audit & assurance","external audit assurance services","money"],
+  ["iaudit","Internal audit","internal audit outsourcing","exec"],
+  ["tax","Tax advisory (corporate, personal, transfer pricing)","tax advisory consultant","money"],
+  ["forensic","Forensic accounting & fraud investigation","forensic audit fraud investigation","money"],
+  ["value","Valuation & financial modelling","valuation financial modelling consultant","money"],
+  ["restr","Restructuring & insolvency","restructuring insolvency advisory","money"],
+  ["actu","Actuarial services","actuarial consultant","money"],
+  ["treas","Treasury & cash management","treasury advisory","money"],
+  ["book","Bookkeeping, payroll & outsourced finance","bookkeeping payroll outsourcing","sme"],
+  ["deals","Transactions, M&A & investment readiness","transaction advisory","money"],
+  ["fintech","Financial inclusion & fintech","financial inclusion consultant","money"],
+  // Governance, risk and compliance
+  ["grc","GRC, risk, audit & compliance","risk compliance consultant","exec"],
+  ["board","Corporate governance & board advisory","board evaluation corporate governance consultant","exec"],
+  ["cosec","Company secretarial & regulatory filings","company secretarial services","exec"],
+  ["ir","Investor relations","investor relations advisory","exec"],
+  ["legal","Legal & regulatory advisory","legal consultant","exec"],
+  ["ip","Intellectual property & trademarks","intellectual property consultant","creative"],
+  ["sec","Security & risk intelligence","security risk consultant","gov"],
+  // Technology, data and AI
+  ["digital","Digital transformation","digital transformation consultant","ai"],
+  ["it","IT systems & ERP","information technology consultant","ai"],
+  ["soft","Software & product development","software development consultant","ai"],
+  ["cloud","Cloud & infrastructure","cloud infrastructure consultant","ai"],
+  ["ux","UX & service design","service design consultant","ai"],
+  ["data","Data, analytics & BI","data analytics consultant","ai"],
+  ["aigov","AI strategy & governance","artificial intelligence consultant","ai"],
+  ["cyber","Cybersecurity & information security","cybersecurity consultant","ai"],
+  ["dp","Data protection & privacy","data protection consultant","ai"],
+  ["telco","Telecoms & connectivity","telecoms consultant","ai"],
+  // Markets, customers and communications
+  ["mkt","Marketing, brand & communications","communications consultant","sales"],
+  ["pr","PR & crisis communications","crisis communications consultant","sales"],
+  ["pa","Public affairs & government relations","public affairs consultant","gov"],
+  ["icomms","Internal communications & engagement","internal communications consultant","mgr"],
+  ["cx","Sales & customer experience","customer experience consultant","sales"],
+  ["research","Research, surveys & market research","research consultant","sales"],
+  ["proc","Procurement, supply chain & logistics","procurement consultant","sme"],
+  // Public sector and development
+  ["policy","Economics & policy advisory","policy consultant","gov"],
+  ["psr","Public sector & governance reform","public sector reform consultant","gov"],
+  ["dev","International development & donor programmes","technical assistance","gov"],
+  ["mel","Monitoring, evaluation & learning (MEL)","monitoring evaluation consultant","gov"],
+  ["funds","Fundraising, grants & resource mobilisation","resource mobilisation consultant","gov"],
+  ["ppp","PPP, feasibility & project finance","PPP feasibility study consultant","gov"],
+  ["urban","Urban planning & housing","urban planning consultant","gov"],
+  ["gesi","Gender, social inclusion & safeguarding","gender consultant","women"],
+  // Sectors
+  ["health","Health & health systems","health consultant","well"],
+  ["edu","Education & skills","education consultant","youth"],
+  ["agri","Agriculture & food systems","agriculture consultant","sme"],
+  ["energy","Energy, oil, gas & power","energy consultant","green"],
+  ["mining","Mining & metals","mining consultant","green"],
+  ["esg","Environment, ESG & climate","environmental climate consultant","green"],
+  ["water","Water, sanitation & hygiene","WASH consultant","green"],
+  ["eng","Engineering & infrastructure","engineering consultant","green"],
+  ["hse","Health, safety & environment (HSE)","HSE consultant","green"],
+  ["estate","Real estate & construction","construction consultant","sme"],
+  ["transport","Aviation, maritime & transport","transport aviation consultant","global"],
+  ["tour","Tourism & hospitality","tourism consultant","creative"],
+  ["creative","Creative & media industries","creative industries consultant","creative"],
+  ["sports","Sports & sports business","sports consultant","youth"],
+  ["ngo","Non-profit & faith-based organisations","NGO consultant","faith"],
+  ["smeadv","SME & entrepreneurship advisory","SME advisory","sme"],
+  ["family","Family business & succession","succession planning consultant","family"],
+  ["wellb","Employee wellbeing & workplace health","employee wellbeing consultant","well"],
+  ["immig","Immigration & global mobility","global mobility consultant","global"],
+  ["lang","Translation & localisation","translation localisation services","global"]],
+ trainer:[
+  ["lead","Leadership & management training","leadership training","mgr"],
+  ["exec","Executive education & board training","executive education","exec"],
+  ["sales","Sales & negotiation training","sales training","sales"],
+  ["cs","Customer service training","customer service training","sales"],
+  ["comp","Compliance & regulatory training","compliance training","gov"],
+  ["aml","AML, fraud & financial crime training","AML training","money"],
+  ["fin","Finance for non-finance managers","finance training","money"],
+  ["pm","Project management certification (PMP, PRINCE2)","project management training","mgr"],
+  ["ai","AI & digital skills","AI skills training","ai"],
+  ["cyber","Cybersecurity awareness","cybersecurity awareness training","ai"],
+  ["soft","Soft skills & communication","communication skills training","mgr"],
+  ["hse","Health & safety (HSE) training","HSE training","green"],
+  ["grad","Graduate onboarding & employability","graduate training programme","career"],
+  ["ent","Entrepreneurship & SME training","entrepreneurship training","sme"],
+  ["public","Public sector capacity building","capacity building","gov"],
+  ["women","Women's leadership programmes","women leadership training","women"],
+  ["faith","Faith & ministry leadership training","ministry leadership training","faith"],
+  ["ttt","Train-the-trainer & facilitation skills","train the trainer","coach"],
+  ["well","Wellbeing & resilience training","resilience training","well"],
+  ["green","Sustainability & ESG training","ESG training","green"]],
+ facilitator:[
+  ["strat","Strategy retreats & board away-days","strategy retreat facilitation","exec"],
+  ["plan","Business & annual planning sessions","planning workshop facilitation","mgr"],
+  ["change","Change & transformation workshops","change workshop facilitation","mgr"],
+  ["team","Team building & team effectiveness","team building facilitation","mgr"],
+  ["design","Design thinking & innovation sprints","design thinking workshop","ai"],
+  ["stake","Stakeholder & public consultations","stakeholder consultation facilitation","gov"],
+  ["policy","Policy dialogues & multi-stakeholder forums","policy dialogue facilitation","gov"],
+  ["donor","Donor & programme workshops","programme workshop facilitation","gov"],
+  ["comm","Community engagement","community engagement facilitation","faith"],
+  ["conf","Conference breakouts & roundtables","roundtable facilitation","sales"],
+  ["culture","Culture, values & DEI sessions","culture workshop facilitation","women"],
+  ["family","Family business & governance councils","family business facilitation","family"],
+  ["faith","Church & ministry retreats","ministry retreat facilitation","faith"],
+  ["youth","Youth & student programmes","youth workshop facilitation","youth"],
+  ["virtual","Virtual & hybrid workshops","virtual facilitation","ai"]],
+ mentor:[
+  ["grad","Graduate & early-career mentoring","graduate mentoring programme","career"],
+  ["founder","Founder & startup accelerator mentoring","accelerator mentor","sme"],
+  ["exec","Executive & board mentoring","executive mentoring","exec"],
+  ["mgr","New manager mentoring","leadership mentoring programme","mgr"],
+  ["women","Women's mentoring programmes","women mentoring programme","women"],
+  ["youth","Youth & student mentoring","youth mentoring","youth"],
+  ["tech","Tech & AI career mentoring","tech mentorship","ai"],
+  ["global","Diaspora & global career mentoring","diaspora mentoring","global"],
+  ["faith","Faith & ministry mentoring","ministry mentoring","faith"],
+  ["family","Next-generation family business mentoring","next generation mentoring","family"],
+  ["creative","Creative industry mentoring","creative mentoring programme","creative"],
+  ["prog","Corporate mentoring programme design","mentoring programme design","coach"]],
+ speaker:[
+  ["lead","Leadership & management","leadership keynote","mgr"],
+  ["future","Futurism, AI & the future of work","future of work keynote","ai"],
+  ["strat","Strategy, economy & business outlook","business outlook keynote","exec"],
+  ["innov","Innovation & digital transformation","innovation keynote","ai"],
+  ["cyber","Cybersecurity & trust","cybersecurity keynote","ai"],
+  ["sales","Sales, negotiation & growth","negotiation keynote","sales"],
+  ["ent","Entrepreneurship & SMEs","entrepreneurship keynote","sme"],
+  ["money","Money, wealth & financial behaviour","financial wellness speaker","money"],
+  ["women","Women in leadership","women leadership speaker","women"],
+  ["youth","Youth, students & graduates","youth speaker","youth"],
+  ["faith","Faith & inspirational","inspirational speaker","faith"],
+  ["well","Wellbeing & performance","wellbeing speaker","well"],
+  ["green","Energy, climate & sustainability","sustainability keynote","green"],
+  ["gov","Public policy & governance","governance speaker","gov"],
+  ["creative","Creative economy & culture","creative economy speaker","creative"]],
+ mc:[
+  ["conf","Corporate conferences & summits","conference MC","exec"],
+  ["awards","Awards nights & galas","awards host","sales"],
+  ["launch","Product launches & brand events","product launch host","sales"],
+  ["agm","AGMs, investor days & town halls","AGM moderator","exec"],
+  ["gov","Government, diplomatic & state events","official event MC","gov"],
+  ["panel","Panel moderation & fireside chats","panel moderator","mgr"],
+  ["pod","Podcasts, webinars & live streams","podcast host","creative"],
+  ["virtual","Virtual & hybrid events","virtual event host","ai"],
+  ["faith","Church & faith events","church event MC","faith"],
+  ["wed","Weddings & social celebrations","wedding MC","family"],
+  ["fest","Festivals, concerts & entertainment","festival host","creative"],
+  ["sport","Sports events","sports event host","youth"],
+  ["campus","Campus, youth & graduation events","graduation MC","youth"],
+  ["charity","Charity & fundraising events","fundraising gala host","faith"]]
+};
+// Turn the compact rows into objects: {id, n, kw, m}
+Object.keys(FOCUS).forEach(k=>{FOCUS[k]=FOCUS[k].map(([id,n,kw,m])=>({id:k+"-"+id,n,kw,m}));});
+
+if(!S.focus||typeof S.focus!=="object")S.focus={};
+function focusRole(){return typeof PRO==="function"?PRO().k:"coach";}
+// The focus list for the current role. Coaches use the engine's own niches.
+function focusList(k){k=k||focusRole();return k==="coach"||!FOCUS[k]?NICHES.map(n=>({id:n.id,n:n.n,kw:n.n,m:n.id})):FOCUS[k];}
+function focusById(id){for(const k in FOCUS){const f=FOCUS[k].find(x=>x.id===id);if(f)return f;}return null;}
+// The person's chosen focus for this role (null for coaches, who choose niches directly)
+function focusCur(){const k=focusRole();if(k==="coach"||!FOCUS[k])return null;return focusById(S.focus[k])||null;}
+// Options for a focus <select>. curBase is the base niche the page currently holds.
+function focusOptions(curBase){const k=focusRole(),L=focusList(k);
+ if(k==="coach"||!FOCUS[k])return L.map(x=>`<option value="${x.id}" ${x.id===curBase?"selected":""}>${esc(x.n)}</option>`).join("");
+ const cur=focusCur(),sel=cur&&cur.m===curBase?cur.id:(L.find(x=>x.m===curBase)||{}).id;
+ return L.map(x=>`<option value="${x.id}" ${x.id===sel?"selected":""}>${esc(x.n)}</option>`).join("");}
+// Handle a pick: remember the role focus, then write its base niche to the page's state path (e.g. "ev.niche").
+function focusPick(v,path){const f=focusById(v);if(f){S.focus[focusRole()]=f.id;v=f.m;focusSync();}
+ if(path){const ks=path.split(".");let o=S;for(let i=0;i<ks.length-1;i++){o[ks[i]]=o[ks[i]]||{};o=o[ks[i]];}o[ks[ks.length-1]]=v;}
+ save();render();}
+// Keep every page on the same choice: the role's focus decides the base niche used by Events, Bodies, Buyers and Sonar.
+function focusSync(){const k=focusRole();if(k==="coach"||!FOCUS[k])return;let f=focusCur();
+ if(!f){f=FOCUS[k].find(x=>x.m===((S.ev||{}).niche||(S.profile||{}).niche))||FOCUS[k][0];S.focus[k]=f.id;}
+ S.ev=S.ev||{};S.ev.niche=f.m;if(S.buy)S.buy.niche=f.m;if(S.sonar&&S.sonar.niche!=="all")S.sonar.niche=f.m;}
+// The label the person should see for the field, e.g. "Your focus as a consultant"
+function focusLabel(){const p=typeof PRO==="function"?PRO():{n:"Coach",k:"coach"};const w={consultant:"a consultant",trainer:"a trainer",facilitator:"a facilitator",mentor:"a mentor",speaker:"a speaker",mc:"an MC or host"}[p.k];return w?`Your focus as ${w}`:"Your niche";}
+// Role chips: switch the role you are viewing as, from any page
+function roleChips(){const cur=focusRole();return `<div class="flex" data-keep style="gap:6px;flex-wrap:wrap;margin:.4rem 0 0" role="group" aria-label="View as">${PROS.map(p=>`<button class="btn sm ${p.k===cur?"":"ghost"}" onclick="proPrimary('${p.k}')" aria-pressed="${p.k===cur}">${p.ic} ${esc(p.n)}</button>`).join("")}</div>`;}
+
+// Switching role re-aligns every page to that role's focus.
+if(typeof proPrimary==="function"){const _proPrimary=proPrimary;proPrimary=function(k){S.pros=[k,...S.pros.filter(x=>x!==k)];focusSync();_proPrimary(k);};}
+try{focusSync();}catch(e){}
+if(typeof proTap==="function"){const _proTap=proTap;proTap=function(k){const r=_proTap(k);try{focusSync();}catch(e){}return r;};}
 
 // ---- DeoCoach 250: the optimal city set ----
 // 56 founding cities + 194 added Dec 2026. Each city carries profession focus flags:
@@ -1613,7 +1818,7 @@ function cultureView(c){const cu=CULTURE[c.c];if(!cu)return"";const rows=[["Lang
 // ---- field intelligence + city analyst ----
 function fieldView(c){const N=notesFor(c.id);const lb=learnBonus(c,"all");
  return `<div class="grid g2"><div class="card"><h2>Field intelligence · teach the engine</h2><p class="small">Log what you see on the ground. Each note adjusts ${c.n}'s scores, your briefings and your deployment.${lb?` Your notes currently add <b style="color:var(--teal)">+${lb}</b> here.`:""}</p>
- <div class="grid g2"><div><label>Type</label><select id="nk"><option value="trend">Trend</option><option value="culture">Culture</option><option value="opportunity">Opportunity</option><option value="issue">Issue</option></select></div><div><label>Niche (optional)</label><select id="nn"><option value="">Any</option>${NICHES.map(n=>`<option value="${n.id}">${n.n}</option>`).join("")}</select></div></div>
+ <div class="grid g2"><div><label>Type</label><select id="nk"><option value="trend">Trend</option><option value="culture">Culture</option><option value="opportunity">Opportunity</option><option value="issue">Issue</option></select></div><div><label>Niche (optional)</label><select id="nn"><option value="">Any</option>${focusList().map(f=>`<option value="${f.m}">${esc(f.n)}</option>`).join("")}</select></div></div>
  <label style="margin-top:8px">What did you notice?</label><textarea id="nt" rows="2" placeholder="e.g. Banks here are cutting external training budgets but funding internal coaching"></textarea>
  <div class="flex" style="margin-top:8px"><label style="margin:0">Strength</label><input id="ns" type="range" min="1" max="5" value="3" style="width:120px"><label class="flex small" style="margin:0;text-transform:none"><input type="checkbox" id="nshare"> Share anonymously with other coaches</label><button class="btn sm right" onclick="addNote('${c.id}')">Teach the engine</button></div>
  ${N.map((n,i)=>`<div class="note"><span class="pill">${n.kind}</span> ${esc(n.note)} <span class="small">· ${n.d} · strength ${n.strength}</span> <a href="javascript:delNote('${c.id}',${i})" class="small">remove</a></div>`).join("")}
@@ -2187,7 +2392,8 @@ V.events=()=>{const n=evNiche(),w=S.ev.win,nn=nicheById(n),home=evHome();evIntel
  const cityOpts=`<option value="">All Africa</option>`+CITIES.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(c=>`<option value="${c.id}" ${fc===c.id?"selected":""}>${esc(c.n)}, ${esc(c.c)}</option>`).join("");
  return `<div class="card"><div class="kicker">FUTURES & OPPORTUNITIES · EVENTS, HAPPENINGS & TRENDS</div><h1>Events & Happenings Radar</h1>
  <p class="lead1">Where decision-makers will gather, what is about to shift, and which rooms you — as a <b>${esc(nn.n)}</b> coach — should be standing in. Every event is real and dated from public sources; always confirm on the organiser's page before you travel.</p>
- <div class="grid g3" style="margin-top:1rem"><label>Your niche<select onchange="S.ev.niche=this.value;save();render()">${NICHES.map(x=>`<option value="${x.id}" ${x.id===n?"selected":""}>${esc(x.n)}</option>`).join("")}</select></label>
+ <p class="small" style="margin:1rem 0 0"><b>Viewing as:</b></p>${roleChips()}
+ <div class="grid g3" style="margin-top:.8rem"><label>${focusLabel()}<select onchange="focusPick(this.value,'ev.niche')">${focusOptions(n)}</select></label>
  <label>Focus city<select onchange="S.ev.city=this.value;save();render()">${cityOpts}</select></label>
  <label>Your stage presence<select onchange="S.ev.voice=this.value;save();render()">${Object.entries(EV_VOICE).map(([k,v])=>`<option value="${k}" ${S.ev.voice===k?"selected":""}>${v}</option>`).join("")}</select></label>
  <label>Look ahead<div class="seg">${[[3,"3 months"],[6,"6 months"],[12,"12 months"],[18,"18 months"],[24,"2 years"],[36,"3 years"]].map(([m,t])=>`<button class="${w===m?"on":""}" onclick="S.ev.win=${m};save();render()">${t}</button>`).join("")}</div></label></div>
@@ -2389,7 +2595,8 @@ V.bodies=()=>{evIntelLoad("");const n=evNiche(),nn=nicheById(n),rg=S.ev.breg||""
  <div class="flex" style="gap:6px;flex-wrap:wrap;margin-top:.5rem">${p?`<span class="pill st-ok">In your plan: ${esc(BOD_ROLE[p])}</span><button class="btn sm ghost" onclick="bodPlan('${o.id}')">Remove</button>`:`<select class="bodsel" onchange="if(this.value)bodPlan('${o.id}',this.value)"><option value="">＋ Add to my plan as…</option>${Object.entries(BOD_ROLE).map(([k,v])=>`<option value="${k}" ${k===rec?"":""}>${v}${k===rec?" (suggested)":""}</option>`).join("")}</select>`}<a class="btn sm ghost" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(o.org.split(" —")[0]+" "+o.conf+" "+(evToday().getUTCFullYear()+1))}">Find next dates ↗</a></div></div>`;};
  return `<div class="card"><div class="kicker">FUTURES & OPPORTUNITIES · PROFESSIONAL BODIES</div><h1>Professional Bodies Map</h1>
  <p class="lead1">${ORGS.filter(o=>!o.glob).length} professional bodies across Africa and ${ORGS.filter(o=>o.glob).length} global ones, mapped to niches and ranked for you by relevance, likelihood of paid work and gestation period. Your buyers are members of these bodies: join two or three, serve on a committee, and speak where your clients gather. Timing marked <b>Verified</b> comes from the latest published edition; <b>Check timing</b> means the usual month from past practice — confirm with the body.</p>
- <div class="grid g3" style="margin-top:1rem"><label>Your niche<select onchange="S.ev.niche=this.value;save();render()">${NICHES.map(x=>`<option value="${x.id}" ${x.id===n?"selected":""}>${esc(x.n)}</option>`).join("")}</select></label>
+ <p class="small" style="margin:1rem 0 0"><b>Viewing as:</b></p>${roleChips()}
+ <div class="grid g3" style="margin-top:.8rem"><label>${focusLabel()}<select onchange="focusPick(this.value,'ev.niche')">${focusOptions(n)}</select></label>
  <label>Scope<div class="seg">${[["all","Africa + Global"],["africa","Africa"],["global","Global"]].map(([k,v])=>`<button class="${sc===k?"on":""}" onclick="S.ev.bscope='${k}';S.ev.breg='';save();render()">${v}</button>`).join("")}</div></label>
  <label>Country<select onchange="S.ev.breg=this.value;save();render()"><option value="">${sc==="africa"?"All of Africa":"All countries"}</option>${ctrs.map(c=>`<option ${c===rg?"selected":""}>${esc(c)}</option>`).join("")}</select></label>
  <label>City<select onchange="S.ev.bcity=this.value;save();render()"><option value="">All cities</option>${bcities.map(c=>`<option value="${c.id}" ${c.id===bc?"selected":""}>${esc(c.n)}</option>`).join("")}</select></label>
@@ -2915,9 +3122,11 @@ V.seminar=()=>{const d=JC.done.seminar,zoom=JC.cfg&&JC.cfg.seminarZoom;
  <div class="card"><h2 style="margin-top:0">Share the flier</h2><p class="small muted">Download and post it on WhatsApp, Instagram or LinkedIn.</p><div class="flex"><a class="btn ghost" href="seminar/acn-seminar-flier-portrait.png" download>Portrait 1080×1350</a><a class="btn ghost" href="seminar/acn-seminar-flier-square.png" download>Square · Instagram &amp; LinkedIn</a><a class="btn ghost" href="seminar/acn-seminar-banner-linkedin.png" download>LinkedIn banner 1200×627</a></div><p class="small" style="margin-top:.8rem">Share link: <b>www.deocoach.com/seminar</b></p></div>`;};
 
 // ===== Find a Coach or Consultant: a clean directory of African coaches and consultants =====
-const CO_NICHES=["Executive & leadership","Career","Business & entrepreneurs","Life & personal growth","Team & organisational","Sales & performance","Women in leadership","Youth & education","Wellbeing & resilience","Relationships & family","Faith-based","AI & digital transformation","Public sector & governance","Health & medical professionals","Strategy & corporate development","Management & operations","Organisational development & change","HR, talent & reward","Learning & capacity building","Project, programme & PMO","Business analysis & process improvement","Digital transformation","IT systems & ERP","Data, analytics & BI","AI strategy & governance","Cybersecurity & information security","Data protection & privacy","GRC, risk, audit & compliance","Finance, accounting & tax","Transactions, M&A & investment readiness","Fundraising, grants & resource mobilisation","Economics & policy advisory","Public sector & governance reform","International development & donor programmes","Monitoring, evaluation & learning (MEL)","Research, surveys & market research","Marketing, brand & communications","Sales & customer experience","Procurement, supply chain & logistics","Quality, ISO & standards","Health & health systems","Education & skills","Agriculture & food systems","Energy, oil, gas & power","Environment, ESG & climate","Engineering & infrastructure","Real estate & construction","Legal & regulatory advisory","Health, safety & environment (HSE)","Creative & media industries","Non-profit & faith-based organisations","SME & entrepreneurship advisory","Family business & succession","Gender, social inclusion & safeguarding","Tourism & hospitality","Financial inclusion & fintech"];
+const CO_NICHES=["Executive & leadership", "Career", "Business & entrepreneurs", "Life & personal growth", "Team & organisational", "Sales & performance", "Women in leadership", "Youth & education", "Wellbeing & resilience", "Relationships & family", "Faith-based", "AI & digital transformation", "Public sector & governance", "Health & medical professionals"].concat(FOCUS.consultant.map(f=>f.n));
 const CO_CONS=new Set(CO_NICHES.slice(14));
-const CONS_FIELDS=[["Strategy & corporate development", "strategy consultant"], ["Management & operations", "management consultant"], ["Organisational development & change", "organisational development change management consultant"], ["HR, talent & reward", "human resources consultant"], ["Learning & capacity building", "capacity building consultant"], ["Project, programme & PMO", "project management consultant"], ["Business analysis & process improvement", "business process consultant"], ["Digital transformation", "digital transformation consultant"], ["IT systems & ERP", "information technology consultant"], ["Data, analytics & BI", "data analytics consultant"], ["AI strategy & governance", "artificial intelligence consultant"], ["Cybersecurity & information security", "cybersecurity consultant"], ["Data protection & privacy", "data protection consultant"], ["GRC, risk, audit & compliance", "risk compliance consultant"], ["Finance, accounting & tax", "financial management consultant"], ["Transactions, M&A & investment readiness", "transaction advisory"], ["Fundraising, grants & resource mobilisation", "resource mobilisation consultant"], ["Economics & policy advisory", "policy consultant"], ["Public sector & governance reform", "public sector reform consultant"], ["International development & donor programmes", "technical assistance"], ["Monitoring, evaluation & learning (MEL)", "monitoring evaluation consultant"], ["Research, surveys & market research", "research consultant"], ["Marketing, brand & communications", "communications consultant"], ["Sales & customer experience", "customer experience consultant"], ["Procurement, supply chain & logistics", "procurement consultant"], ["Quality, ISO & standards", "quality management consultant"], ["Health & health systems", "health consultant"], ["Education & skills", "education consultant"], ["Agriculture & food systems", "agriculture consultant"], ["Energy, oil, gas & power", "energy consultant"], ["Environment, ESG & climate", "environmental climate consultant"], ["Engineering & infrastructure", "engineering consultant"], ["Real estate & construction", "construction consultant"], ["Legal & regulatory advisory", "legal consultant"], ["Health, safety & environment (HSE)", "HSE consultant"], ["Creative & media industries", "creative industries consultant"], ["Non-profit & faith-based organisations", "NGO consultant"], ["SME & entrepreneurship advisory", "SME advisory"], ["Family business & succession", "succession planning consultant"], ["Gender, social inclusion & safeguarding", "gender consultant"], ["Tourism & hospitality", "tourism consultant"], ["Financial inclusion & fintech", "financial inclusion consultant"]];
+// Consulting fields come from the shared role focus list (src/focus.js), so Find a Consultant, List yourself,
+// Buyer Intelligence, Events and Bodies all use the same, complete set.
+const CONS_FIELDS=FOCUS.consultant.map(f=>[f.n,f.kw]);
 const CO_LANGS=["English","French","Portuguese","Arabic","Swahili","Yoruba","Hausa","Igbo","Amharic","Zulu","Afrikaans","Twi","Pidgin"];
 const CO_FORMATS=["Online","In person","Group"];
 const CO_AUD=["Individuals","Executives","Teams","Organisations","Governments"];
@@ -3862,23 +4071,24 @@ function buyCityId(place){const p=String(place||"").toLowerCase();const all=type
 async function buyTracked(){const cid=buyCityId(S.buy.place),ind=S.buy.ind||"",k=cid+"|"+ind;if(BUY.tkey===k&&BUY.tracked)return;BUY.tkey=k;BUY.tracked={loading:1,items:[]};
  try{const r=await fetch(`/api/intel?kind=buyer${cid?"&city="+cid:""}${ind?"&ind="+ind:""}`);const j=await r.json();BUY.tracked={items:j.buyers||[],engine:j.engine||null,cid};}catch(e){BUY.tracked={items:[],off:1};}render();}
 function buyTrackedHTML(){const T=BUY.tracked;if(!T||T.loading)return"";const it=T.items||[];const tag=(x,p)=>((x.niches||[]).find(n=>String(n).startsWith(p))||"").slice(p.length);
- return `<div class="card"><h2>Spenders the engine keeps finding${S.buy.place?" · "+esc(S.buy.place):""}</h2><p class="small">A sweep runs every three hours, one industry in one city at a time, re-finding who spends on consulting, training and coaching. Each re-sighting raises an organisation's rank, so this list keeps growing and re-ranking.${T.engine&&T.engine.task?` Last sweep: <b>${esc(T.engine.task)}</b>.`:""}</p>
+ return `<div class="card"><h2>Spenders the engine keeps finding${S.buy.place?" · "+esc(S.buy.place):""}</h2><p class="small">A sweep runs every three hours, one industry in one city at a time, re-finding who spends on consulting, coaching, training, facilitation, mentoring, speakers and event hosts. Each re-sighting raises an organisation's rank, so this list keeps growing and re-ranking.${T.engine&&T.engine.task?` Last sweep: <b>${esc(T.engine.task)}</b>.`:""}</p>
  ${it.length?`<div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">${it.slice(0,24).map(x=>`<div class="card" style="margin:0;padding:10px"><div class="flex" style="justify-content:space-between;gap:8px"><b>${esc(x.name)}</b><span class="pill">Tier ${esc(tag(x,"tier:")||"?")}</span></div><div class="small muted">${esc(x.venue||"")}${(x.niches||[]).includes("emerging")?" · emerging":""} · seen ${x.seen||1}×</div>${x.audience?`<div class="small" style="margin-top:4px">${esc(x.audience)}</div>`:""}</div>`).join("")}</div>`:`<p class="small muted">${T.off?"The tracked list appears when DeoCoach runs on its own site.":"Nothing tracked here yet: the sweep reaches this industry and city in rotation. Run a map above to see it now."}</p>`}</div>`;}
-async function buyRun(){const f=k=>(document.getElementById(k)||{}).value||"";S.buy.niche=f("buyn");S.buy.ind=f("buyi");S.buy.place=f("buyp").trim();S.buy.code=f("buyc").trim();save();
+async function buyRun(){const f=k=>(document.getElementById(k)||{}).value||"";{const v=f("buyn"),fo=typeof focusById==="function"?focusById(v):null;if(fo){S.focus[focusRole()]=fo.id;S.buy.niche=fo.m;S.buy.focus=fo.n;}else{S.buy.niche=v;S.buy.focus="";}}S.buy.ind=f("buyi");S.buy.place=f("buyp").trim();S.buy.code=f("buyc").trim();save();
  if(!S.buy.place){BUY.msg="Add a city or country.";return render();}
  BUY.busy=true;BUY.msg="Mapping the buyers in "+S.buy.place+"… this searches the web and takes up to a minute.";render();
  const prof=typeof coachSummary==="function"?coachSummary():((S.profile||{}).name||"");
- try{const r=await fetch("/api/buyers",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({niche:(nicheById(S.buy.niche)||{}).n||S.buy.niche,industry:(typeof IND_N!=="undefined"&&IND_N[S.buy.ind])||S.buy.ind,place:S.buy.place,pro:(typeof PRO==="function"?PRO().n:"consultant"),profile:prof,code:S.buy.code})});const j=await r.json().catch(()=>({}));
+ try{const r=await fetch("/api/buyers",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({niche:S.buy.focus||(nicheById(S.buy.niche)||{}).n||S.buy.niche,industry:(typeof IND_N!=="undefined"&&IND_N[S.buy.ind])||S.buy.ind,place:S.buy.place,pro:(typeof PRO==="function"?PRO().n:"consultant"),role:(typeof PRO==="function"?PRO().k:"consultant"),profile:prof,code:S.buy.code})});const j=await r.json().catch(()=>({}));
   BUY.tkey="";if(!r.ok){BUY.msg=r.status===429?"You've run several maps this hour. Please try again shortly.":(j.error||"Couldn't build the map just now.");}else{S.buy.res=j;BUY.msg="";save();}}
  catch(e){BUY.msg="Buyer Intelligence switches on when DeoCoach runs on its own site.";}BUY.busy=false;render();}
 V.buyers=()=>{setTimeout(buyTracked,0);const R=S.buy.res,full=R&&R.full,inds=typeof INDUSTRIES!=="undefined"?INDUSTRIES:[];const n=S.buy.niche||(typeof evNiche==="function"?evNiche():"exec");
  const T=["Anchor spenders","Major spenders","Mid-market","Small and growing","Bottom of the pyramid"];
  return `<div class="card"><div class="kicker">FUTURES & OPPORTUNITIES · BUYER INTELLIGENCE · FIRM AND GOLD CARD</div><h1>Buyer Intelligence</h1>
- <p class="lead1">Who spends on your kind of work, in tiers from the biggest to the bottom of the pyramid; who is emerging; who won the last contracts; how each one buys; who decides, by role; the EOIs and tenders likely to come; the partners and communities that open doors; and how you rank against the opportunity. Built from live web sources and the seismic and happenstance signals behind the Events Radar.</p>
- <div class="grid g3" style="margin-top:1rem"><label>Your niche<select id="buyn">${NICHES.map(x=>`<option value="${x.id}" ${x.id===n?"selected":""}>${esc(x.n)}</option>`).join("")}</select></label>
- <label>Industry<select id="buyi">${inds.map(([k,v])=>`<option value="${k}" ${k===S.buy.ind?"selected":""}>${esc(v)}</option>`).join("")}</select></label>
- <label>City or country<input id="buyp" value="${esc(S.buy.place||"")}" placeholder="e.g. Lagos, Nigeria"></label>
- <label>Member access code<input id="buyc" value="${esc(S.buy.code||"")}" placeholder="Firm and Gold Card members"></label></div>
+ <p class="lead1">Who pays for ${esc(PRO().act)}, in tiers from the biggest to the bottom of the pyramid; who is emerging; who won the last contracts; how each one buys; who decides, by role; the EOIs and tenders likely to come; the partners and communities that open doors; and how you rank against the opportunity. Built from live web sources and the seismic and happenstance signals behind the Events Radar.</p>
+ <p class="small" style="margin:.8rem 0 0"><b>Viewing as:</b> choose your role. Each role has its own focus list and its own kind of buyer.</p>${roleChips()}
+ <div class="grid g3" style="margin-top:1rem"><label>${focusLabel()}<select id="buyn" onchange="focusPick(this.value,'buy.niche')">${focusOptions(n)}</select></label>
+ <label>Industry<select id="buyi" onchange="S.buy.ind=this.value;save()">${inds.map(([k,v])=>`<option value="${k}" ${k===S.buy.ind?"selected":""}>${esc(v)}</option>`).join("")}</select></label>
+ <label>City or country<input id="buyp" oninput="S.buy.place=this.value" value="${esc(S.buy.place||"")}" placeholder="e.g. Lagos, Nigeria"></label>
+ <label>Member access code<input id="buyc" oninput="S.buy.code=this.value" value="${esc(S.buy.code||"")}" placeholder="Firm and Gold Card members"></label></div>
  <div class="flex" style="gap:10px;flex-wrap:wrap;margin-top:1rem;align-items:center"><button class="btn" ${BUY.busy?"disabled":""} onclick="buyRun()">${BUY.busy?"Mapping…":"Map the buyers ▸"}</button><a class="btn sm ghost" href="#member">Firm and Gold Card plans ▸</a><a class="btn sm ghost" href="#events">Events Radar ▸</a><a class="btn sm ghost" href="#bodies">Bodies Map ▸</a></div>
  ${BUY.msg?`<p class="small" style="margin-top:.6rem">${esc(BUY.msg)}</p>`:""}
  <p class="small muted" style="margin-top:.6rem">Decision-makers are shown by role. Use the LinkedIn buttons to see the real people yourself. Spend bands, willingness to buy and fit are DeoCoach estimates from public signals, not guarantees.</p></div>

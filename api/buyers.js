@@ -22,12 +22,23 @@ module.exports = async (req, res) => {
   const full = !!(code && (owner || codes.includes(code)));
   const ip = (req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "anon", now = Date.now(), limit = full ? 20 : 4;
   const h = (hits.get(ip + full) || []).filter((t) => now - t < 3600e3); if (h.length >= limit) return res.status(429).json({ error: "rate_limited" }); h.push(now); hits.set(ip + full, h);
-  const niche = clean(b.niche, 80), ind = clean(b.industry, 80), place = clean(b.place, 80) || "Nigeria", pro = clean(b.pro, 30) || "consultant";
+  const niche = clean(b.niche, 80), ind = clean(b.industry, 80), place = clean(b.place, 80) || "Nigeria", pro = clean(b.pro, 30) || "consultant", role = clean(b.role, 20).toLowerCase() || "consultant";
+  // Who the buyer is depends on the role: consultants and trainers sell to organisations; speakers and MCs are booked by organisers.
+  const LENS = {
+    consultant: "Buyers commission advisory, assurance and delivery work. Tenders, EOIs, framework agreements and panel appointments matter most.",
+    coach: "Buyers commission coaching for leaders and teams, mostly through HR, Talent or L&D, plus individuals who pay for themselves.",
+    trainer: "Buyers commission training and capacity building: L&D teams, academies, regulators, professional bodies and donor programmes.",
+    facilitator: "Buyers commission retreats, workshops, consultations and dialogues: boards, programme teams, donors, government and communities.",
+    mentor: "Buyers fund or run mentoring programmes: corporates, accelerators, universities, foundations, faith and youth organisations.",
+    speaker: "Buyers book speakers: conference and summit organisers, associations, corporates for town halls and offsites, speaker bureaus, churches, universities and brands. Treat calls for speakers, event calendars and sponsorship budgets as the signals, and event-management contracts as the tenders.",
+    mc: "Buyers book MCs, hosts and moderators: event and PR agencies, conference organisers, corporates for launches, awards and AGMs, government protocol units, churches, families and brands. Treat event calendars, venue bookings and agency rosters as the signals, and event-management contracts as the tenders."
+  };
+  const lens = LENS[role] || LENS.consultant;
   if (!niche || !ind) return res.status(400).json({ error: "Choose a niche and an industry." });
   const profile = clean(b.profile, 900), today = new Date().toISOString().slice(0, 10);
-  const system = `You are Buyer Intelligence inside DeoCoach, built by Master Futurist David Adeoye Abodunrin. Today is ${today}. You map who buys ${niche} work from a ${pro} in the ${ind} industry in ${place}. Rules: name ORGANISATIONS only; describe decision-makers by ROLE and never name or describe individual people. Spend figures are estimates: give bands and say "estimate". List a tender or EOI only if a procurement plan, budget, funder pipeline or a clearly recurring past cycle supports it, and say which. Never invent facts; prefer sources you opened. Be concise: every text field at most 15 words. Output the JSON only, with no text before or after it.`;
+  const system = `You are Buyer Intelligence inside DeoCoach, built by Master Futurist David Adeoye Abodunrin. Today is ${today}. You map who buys ${niche} work from a ${pro} in the ${ind} industry in ${place}. ${lens} Rules: name ORGANISATIONS only; describe decision-makers by ROLE and never name or describe individual people. Spend figures are estimates: give bands and say "estimate". List a tender or EOI only if a procurement plan, budget, funder pipeline or a clearly recurring past cycle supports it, and say which. Never invent facts; prefer sources you opened. Be concise: every text field at most 15 words. Output the JSON only, with no text before or after it.`;
   const prompt = `Use web search to map the buyer landscape for ${niche} (${pro} services) in the ${ind} industry in ${place}.
-Consultant profile (for the SWOT and fit): ${profile || "not given; assume an experienced independent consultant"}.
+The person is a ${pro}. Their profile (for the SWOT and fit): ${profile || `not given; assume an experienced independent ${pro.toLowerCase()}`}.
 Reply with ONLY JSON:
 {"summary":"two sentences on how this market buys",
 "tiers":[{"tier":1,"label":"Anchor spenders","orgs":[{"name":"","type":"","city":"","spend_band":"estimate, per year, on external ${niche} work","signals":"happenings or seismic signals that make them buy now","projection":"next 12–24 months","wtb":0-100,"process":"procurement route, budget cycle and approvals","decision_unit":[{"role":"","influence":"decides|influences|gatekeeper|uses"}],"locus":"where the final say usually sits","linkedin_roles":["job titles to search"],"url":""}]}],
@@ -36,7 +47,7 @@ Reply with ONLY JSON:
 "awards":[{"title":"contract or assignment awarded","buyer":"","winner":"winning firm or consortium","value":"if published","date":"YYYY-MM","url":"award notice or report"}],
 "groups":[{"name":"","platform":"association|LinkedIn group|Facebook group|Instagram|X|WhatsApp or Telegram community|YouTube","why":""}],
 "partners":[{"name":"","type":"firm|association|development partner|platform|academy","how":"how to partner or team up"}],
-"swot":{"s":[""],"w":[""],"o":[""],"t":[""]},"fit":0-100,"rank_note":"how this consultant ranks against typical competitors for this work",
+"swot":{"s":[""],"w":[""],"o":[""],"t":[""]},"fit":0-100,"rank_note":"how this person ranks against typical competitors for this work",
 "first_moves":["three concrete moves for the next 30 days"]}
 ${full ? "" : "PREVIEW: return only tiers 1 and 2 (two organisations each), and empty arrays for everything else; fit 0; swot empty. "}Give tiers 1 to 5: tier 1 anchor spenders (largest budgets), tier 2 major, tier 3 mid-market, tier 4 small and growing, tier 5 bottom of the pyramid (segments such as SMEs, cooperatives, churches, NGOs or individuals, described as segments). Two organisations per tier for tiers 1–4, one or two segments for tier 5. Up to 4 emerging spenders, 4 tenders, 5 recent awards from the last 18 months that are publicly reported (award notices, open-contracting portals, funder contract awards, press), 5 groups, 4 partners. Awards name winning firms only.`;
   try {
