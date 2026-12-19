@@ -130,7 +130,7 @@ function proCard(){return `<div class="card procard"><div class="kicker">WHO DEO
 // profession-aware words for the X-Ray and other templates
 function pw(s){const p=PRO();if(p.k==="coach")return s;return s.replace(/\bcoaching\b/g,p.act).replace(/\bCoaching\b/g,p.act[0].toUpperCase()+p.act.slice(1)).replace(/\bcoaches\b/g,p.many).replace(/\bprofessional coach\b/g,"professional "+p.n.toLowerCase()).replace(/\bI coach\b/g,p.k==="speaker"?"I speak":p.k==="trainer"?"I train":p.k==="facilitator"?"I facilitate":p.k==="mentor"?"I mentor":p.k==="mc"?"I host":"I consult").replace(/\bcoach\b/g,p.k==="mc"?"MC":p.n.toLowerCase());}
 // title-case variant for menu labels ("Coach Signature" -> "Speaker Signature"); leaves DeoCoach and names alone
-const PW_KEEP=["Executive coaching","Find a Speaker","Find an MC or Host","Book David to speak"];
+const PW_KEEP=["Executive coaching","Find a Coach or Consultant","Find a Speaker","Find an MC or Host","Book David to speak"];
 // ---- whole-page wording: when the main focus is not coaching, tool pages speak to that profession ----
 const PW_SKIP=new Set(["coaching","speaking","speakers","mcs","speakopps","stage","listspeaker","listmc"]);
 const PW_PROTECT=["Executive coaching","executive coaching","Coach David","Coach Lanre","DeoCoach","deocoach","CoachCoCreation"];
