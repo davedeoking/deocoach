@@ -4,6 +4,14 @@
 // Organisations only: decision-makers are described by role, never by name. Needs ANTHROPIC_API_KEY.
 const hits = new Map();
 const clean = (s, n) => String(s || "").replace(/[\u0000-\u0008\u000b-\u001f]/g, " ").trim().slice(0, n);
+function parseLoose(t) { // parse the first JSON object; if it was cut off, close open strings, arrays and objects
+  const i = t.indexOf("{"); if (i < 0) return null; let s = t.slice(i); try { return JSON.parse(s.slice(0, s.lastIndexOf("}") + 1)); } catch (e) {}
+  let st = [], inS = false, esc = false, last = 0;
+  for (let k = 0; k < s.length; k++) { const c = s[k]; if (inS) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') inS = false; continue; }
+    if (c === '"') inS = true; else if (c === "{" || c === "[") st.push(c); else if (c === "}" || c === "]") { st.pop(); if (!st.length) { try { return JSON.parse(s.slice(0, k + 1)); } catch (e) { return null; } } } else if (c === ",") last = k; }
+  let cut = s.slice(0, last); const st2 = []; inS = false; esc = false;
+  for (const c of cut) { if (inS) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') inS = false; continue; } if (c === '"') inS = true; else if (c === "{" || c === "[") st2.push(c); else if (c === "}" || c === "]") st2.pop(); }
+  cut += st2.reverse().map((c) => (c === "{" ? "}" : "]")).join(""); try { return JSON.parse(cut); } catch (e) { return null; } }
 const url = (u) => (/^https?:\/\//.test(String(u || "")) ? clean(u, 400) : "");
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
@@ -17,7 +25,7 @@ module.exports = async (req, res) => {
   const niche = clean(b.niche, 80), ind = clean(b.industry, 80), place = clean(b.place, 80) || "Nigeria", pro = clean(b.pro, 30) || "consultant";
   if (!niche || !ind) return res.status(400).json({ error: "Choose a niche and an industry." });
   const profile = clean(b.profile, 900), today = new Date().toISOString().slice(0, 10);
-  const system = `You are Buyer Intelligence inside DeoCoach, built by Master Futurist David Adeoye Abodunrin. Today is ${today}. You map who buys ${niche} work from a ${pro} in the ${ind} industry in ${place}. Rules: name ORGANISATIONS only; describe decision-makers by ROLE and never name or describe individual people. Spend figures are estimates: give bands and say "estimate". List a tender or EOI only if a procurement plan, budget, funder pipeline or a clearly recurring past cycle supports it, and say which. Never invent facts; prefer sources you opened. Be concise: every text field at most 25 words.`;
+  const system = `You are Buyer Intelligence inside DeoCoach, built by Master Futurist David Adeoye Abodunrin. Today is ${today}. You map who buys ${niche} work from a ${pro} in the ${ind} industry in ${place}. Rules: name ORGANISATIONS only; describe decision-makers by ROLE and never name or describe individual people. Spend figures are estimates: give bands and say "estimate". List a tender or EOI only if a procurement plan, budget, funder pipeline or a clearly recurring past cycle supports it, and say which. Never invent facts; prefer sources you opened. Be concise: every text field at most 15 words. Output the JSON only, with no text before or after it.`;
   const prompt = `Use web search to map the buyer landscape for ${niche} (${pro} services) in the ${ind} industry in ${place}.
 Consultant profile (for the SWOT and fit): ${profile || "not given; assume an experienced independent consultant"}.
 Reply with ONLY JSON:
@@ -30,15 +38,15 @@ Reply with ONLY JSON:
 "partners":[{"name":"","type":"firm|association|development partner|platform|academy","how":"how to partner or team up"}],
 "swot":{"s":[""],"w":[""],"o":[""],"t":[""]},"fit":0-100,"rank_note":"how this consultant ranks against typical competitors for this work",
 "first_moves":["three concrete moves for the next 30 days"]}
-Give tiers 1 to 5: tier 1 anchor spenders (largest budgets), tier 2 major, tier 3 mid-market, tier 4 small and growing, tier 5 bottom of the pyramid (segments such as SMEs, cooperatives, churches, NGOs or individuals, described as segments). Two organisations per tier for tiers 1–4, one or two segments for tier 5. Up to 4 emerging spenders, 4 tenders, 5 recent awards from the last 18 months that are publicly reported (award notices, open-contracting portals, funder contract awards, press), 5 groups, 4 partners. Awards name winning firms only.`;
+${full ? "" : "PREVIEW: return only tiers 1 and 2 (two organisations each), and empty arrays for everything else; fit 0; swot empty. "}Give tiers 1 to 5: tier 1 anchor spenders (largest budgets), tier 2 major, tier 3 mid-market, tier 4 small and growing, tier 5 bottom of the pyramid (segments such as SMEs, cooperatives, churches, NGOs or individuals, described as segments). Two organisations per tier for tiers 1–4, one or two segments for tier 5. Up to 4 emerging spenders, 4 tenders, 5 recent awards from the last 18 months that are publicly reported (award notices, open-contracting portals, funder contract awards, press), 5 groups, 4 partners. Awards name winning firms only.`;
   try {
     const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 56000);
-    const body = { model: process.env.BUYERS_MODEL || process.env.PREP_MODEL || process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5", max_tokens: 5500, system, messages: [{ role: "user", content: prompt }], tools: [{ type: "web_search_20250305", name: "web_search", max_uses: full ? 4 : 2 }] };
+    const body = { model: process.env.BUYERS_MODEL || process.env.PREP_MODEL || process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5", max_tokens: full ? 8000 : 3000, system, messages: [{ role: "user", content: prompt }], tools: [{ type: "web_search_20250305", name: "web_search", max_uses: full ? 4 : 2 }] };
     const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: ctl.signal, headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" }, body: JSON.stringify(body) });
     clearTimeout(tm); const j = await r.json(); if (!r.ok) return res.status(502).json({ error: "upstream", detail: j.error && j.error.type });
     const text = (j.content || []).filter((c) => c.type === "text").map((c) => c.text).join("").replace(/```(?:json)?/g, "");
-    const m = text.match(/\{[\s\S]*\}/); let o = null; try { o = m ? JSON.parse(m[0]) : null; } catch (e) { try { o = JSON.parse(m[0].replace(/\n/g, " ")); } catch (e2) {} }
-    if (!o) return res.status(502).json({ error: "Couldn't read the map this time. Please try again." });
+    const o = parseLoose(text) || parseLoose(text.replace(/\n/g, " "));
+    if (!o) return res.status(502).json({ error: "Couldn't read the map this time. Please try again.", detail: j.stop_reason, len: text.length });
     const seen = new Set(), sources = [];
     (j.content || []).forEach((c) => (c.citations || []).forEach((ci) => { if (ci.url && !seen.has(ci.url) && sources.length < 10) { seen.add(ci.url); sources.push({ title: clean(ci.title, 120), url: ci.url }); } }));
     (j.content || []).filter((c) => c.type === "web_search_tool_result" && Array.isArray(c.content)).forEach((c) => c.content.forEach((s) => { if (s.url && !seen.has(s.url) && sources.length < 10) { seen.add(s.url); sources.push({ title: clean(s.title, 120), url: s.url }); } }));
