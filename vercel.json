@@ -10,11 +10,11 @@
     },
     {
       "path": "/api/intel?cron=1&task=speak",
-      "schedule": "30 */3 * * *"
+      "schedule": "30 */2 * * *"
     },
     {
       "path": "/api/intel?cron=1&task=pros",
-      "schedule": "20 */2 * * *"
+      "schedule": "20 * * * *"
     },
     {
       "path": "/api/remind?what=acw&when=eve",
