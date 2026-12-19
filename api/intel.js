@@ -47,12 +47,20 @@ module.exports = async (req, res) => {
     const secret = process.env.CRON_SECRET; const auth = req.headers.authorization || "";
     if (secret && auth !== `Bearer ${secret}`) return res.status(401).end();
     if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: "AI not configured" });
-    const st = await getState(); const speak = req.query.task === "speak", pros = req.query.task === "pros";
-    const REQ = await getReq(); const ALLC = CITIES.concat(REQ.map((r) => [r.id, r.n, r.c])); const sweepT = speak ? "s" : pros ? "p" : "h";
+    const st = await getState(); const speak = req.query.task === "speak", pros = req.query.task === "pros", buyers = req.query.task === "buyers";
+    const REQ = await getReq(); const ALLC = CITIES.concat(REQ.map((r) => [r.id, r.n, r.c])); const sweepT = speak ? "s" : pros ? "p" : buyers ? "b" : "h";
     const pend = REQ.find((r) => !(r.done || {})[sweepT]); // a requested city not yet swept by this sweep jumps the queue
-    const markDone = async () => { if (pend) { pend.done = Object.assign({}, pend.done, { [sweepT]: new Date().toISOString().slice(0, 10) }); await setReq(REQ); } }; if (!speak && !pros) st.runs = (st.runs || 0) + 1; let learned = 0, task = "";
+    const markDone = async () => { if (pend) { pend.done = Object.assign({}, pend.done, { [sweepT]: new Date().toISOString().slice(0, 10) }); await setReq(REQ); } }; if (!speak && !pros && !buyers) st.runs = (st.runs || 0) + 1; let learned = 0, task = "";
     try {
-      if (speak) { // speaking sweep: calls for speakers, keynote slots, TEDx, podcasts, one city at a time (own cron, every 2h)
+      if (buyers) { // buyers sweep: who spends on consulting, training and coaching, one industry in one city at a time (own cron, every 3h); re-sightings raise an organisation's score
+        const BC = SPK_FIRST.slice(0, 12), bx = st.bx || 0; st.bx = bx + 1; const [iid, iname] = INDS[bx % INDS.length]; const cid = BC[Math.floor(bx / INDS.length) % BC.length]; const [, cn, cc] = ALLC.find((c) => c[0] === cid) || [cid, cid, ""]; task = "buyers " + iname + " in " + cn;
+        const out = await claude(`Today is ${today}. Use web search to find the organisations in or near ${cn}, ${cc} in the ${iname} industry that spend most on outside consulting, training, coaching and advisory work, and those emerging as new spenders. Use annual reports, procurement notices, budgets, expansion news and funding announcements. Name organisations only, never individuals; never invent; at most 10.
+Reply with ONLY a JSON array: [{"name":"","type":"","tier":1-5,"spend_band":"estimate per year","signals":"why they are spending now","wtb":0-100,"emerging":true|false,"url":""}]. tier 1 = largest budgets, 5 = smallest.`);
+        for (const e of Array.isArray(out) ? out : []) {
+          if (!e || !e.name) continue; const t = Math.max(1, Math.min(5, Math.round(+e.tier || 3))), w = Math.max(0, Math.min(100, Math.round(+e.wtb || 50)));
+          await learn({ key: keyOf(e.name, "buyer", cid + ":" + iid), kind: "buyer", city: cid, name: clean(e.name, 140), start_date: today, end_date: "2099-12-31", venue: clean(e.type, 140), url: /^https?:\/\//.test(e.url || "") ? clean(e.url, 400) : "", audience: clean([e.spend_band, e.signals].filter(Boolean).join(" · "), 200), niches: ["tier:" + t, "wtb:" + w].concat(e.emerging ? ["emerging"] : []), industries: [iid], mag: Math.max(1, Math.round(w / 10)), confidence: "announced" }); learned++;
+        }
+      } else if (speak) { // speaking sweep: calls for speakers, keynote slots, TEDx, podcasts, one city at a time (own cron, every 2h)
         const cid = pend ? pend.id : SPK_ORDER[(st.s || 0) % SPK_ORDER.length]; if (!pend) st.s = (st.s || 0) + 1; const [, cn, cc] = ALLC.find((c) => c[0] === cid); task = "speaking " + cn; await markDone();
         const out = await claude(`Today is ${today}. Use web search to find real speaking opportunities in or near ${cn}, ${cc} in the next 12 months: open calls for speakers, papers or proposals; speaker applications and nominations; conferences, summits and festivals announcing keynote speakers, panels or moderators; TEDx events taking speaker nominations; corporate, government, church and ministry, and university events that book external speakers; podcasts, radio or TV shows inviting guests; and events looking for an MC, master of ceremonies, compère, host or moderator (conferences, summits, galas, awards nights, launches and church conventions). Topics: ${SPK_THEMES}. Include only items stated on a web page; never invent; prefer the organiser's or call's own page; at most 10. Give the application or call-for-speakers deadline when one is stated.
 Reply with ONLY a JSON array: [{"name":"","start":"YYYY-MM-DD","end":"YYYY-MM-DD","deadline":"YYYY-MM-DD or empty","how":"cfp|apply|nominate|invite|podcast|mc","venue":"","url":"","audience":"who attends","topics":"short list of themes","niches":["one or more of: ${NICHES.join(", ")}"],"industries":["one or more of: ${INDS.map((i) => i[0]).join(", ")}"],"magnitude":1-10,"confidence":"confirmed|announced"}]. For a podcast or show with no event date, use today's date as start. magnitude = how influential the audience is.`);
@@ -103,7 +111,8 @@ Reply with ONLY a JSON array: [{"name":"","start":"YYYY-MM-DD","end":"YYYY-MM-DD
     } catch (err) { st.err = String(err.message || err).slice(0, 80); }
     // forget: hide items that have ended
     await db(`deocoach_intel?end_date=lt.${today}&status=eq.active`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ status: "past" }) });
-    if (pros) st.pro = { last: new Date().toISOString(), task, learned: ((st.pro && st.pro.learned) || 0) + learned };
+    if (buyers) st.buy = { last: new Date().toISOString(), task, learned: ((st.buy && st.buy.learned) || 0) + learned };
+    else if (pros) st.pro = { last: new Date().toISOString(), task, learned: ((st.pro && st.pro.learned) || 0) + learned };
     else if (speak) st.spk = { last: new Date().toISOString(), task, learned: ((st.spk && st.spk.learned) || 0) + learned };
     else { st.last = new Date().toISOString(); st.task = task; st.learned = (st.learned || 0) + learned; } await setState(st);
     return res.status(200).json({ ok: true, task, learned });
@@ -116,6 +125,9 @@ Reply with ONLY a JSON array: [{"name":"","start":"YYYY-MM-DD","end":"YYYY-MM-DD
     const sel = "select=id,kind,ref,city,industries,name,start_date,end_date,venue,url,audience,niches,mag,confidence,score,seen,votes,first_seen,last_seen&status=eq.active&score=gt.-3&end_date=gte." + today;
     const q = pro ? `deocoach_intel?${sel}&niches=cs.%7Bpro:${pro}%7D${city ? `&city=eq.${city}` : ""}&order=score.desc,start_date.asc&limit=${city ? 100 : 400}`
       : `deocoach_intel?${sel}${city ? `&or=(city.eq.${city},kind.eq.date_update)` : ind.length ? `&or=(industries.ov.{${ind.join(",")}},kind.eq.date_update)` : ""}&order=score.desc,start_date.asc&limit=80`;
+    if (req.query.kind === "buyer") { const bi = String(req.query.ind || "").replace(/[^a-z]/g, "").slice(0, 20);
+      const bq = `deocoach_intel?select=id,city,industries,name,venue,url,audience,niches,mag,score,seen,first_seen,last_seen&kind=eq.buyer&status=eq.active${city ? `&city=eq.${city}` : ""}${bi ? `&industries=cs.{${bi}}` : ""}&order=score.desc&limit=60`;
+      const [r2, st2] = await Promise.all([db(bq), getState()]); res.setHeader("Cache-Control", "s-maxage=600"); return res.status(200).json({ buyers: await r2.json(), engine: st2.buy || null }); }
     if (req.query.requested !== undefined) { const L = await getReq(); res.setHeader("Cache-Control", "s-maxage=120"); return res.status(200).json({ requested: L.map((x) => ({ id: x.id, n: x.n, c: x.c, votes: x.votes || 1, swept: Object.keys(x.done || {}).length })) }); }
     const [r, st] = await Promise.all([db(q), getState()]); res.setHeader("Cache-Control", "s-maxage=600");
     return res.status(200).json({ items: await r.json(), engine: { last: st.last || null, task: st.task || "", learned: st.learned || 0, runs: st.runs || 0, cities: CITIES.length, speaking: st.spk || null, speakNext: SPK_ORDER[(st.s || 0) % SPK_ORDER.length], industry: st.pro || null, industryNext: SPK_ORDER[Math.floor((st.pf || 0) / 2) % SPK_ORDER.length], order: SPK_ORDER, sCur: st.s || 0, pCur: Math.floor((st.pf || 0) / 2), harvestCur: st.i || 0, cadence: { speakPerDay: 12, industryCitiesPerDay: 12, harvestPerDay: 4 / 3 } } });

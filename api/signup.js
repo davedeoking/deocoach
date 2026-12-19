@@ -5,7 +5,7 @@
 const { mail, esc, wrap } = require("../lib/mail");
 const { PLANS, ACW } = require("../lib/plans");
 const clip = (s, n) => String(s || "").trim().slice(0, n);
-const KINDS = ["acw", "exec", "member", "bank", "speak", "seminar"];
+const KINDS = ["acw", "exec", "member", "bank", "speak", "seminar", "gold"];
 const SEMINAR = { title: "Accessing Consulting Assignments, Projects & Jobs", day: "Tuesday 22 December 2026", time: "8:00 PM WAT · 7:00 PM UK" };
 const PROS_OK = ["coach", "trainer", "facilitator", "mentor", "speaker", "mc", "consultant"];
 const SEG = { nation: "Nation or government", board: "Board or executive team", leader: "Leader or founder", coach: "Coach, trainer or advisor", consultant: "Consultant or consulting firm", consulting: "Client seeking consulting services", org: "Organisation" };
@@ -55,11 +55,13 @@ module.exports = async (req, res) => {
         <p>Until then, everything free on DeoCoach is yours to use: <a href="https://www.deocoach.com">deocoach.com</a>.</p>`],
       speak: ["Thank you — your speaking enquiry has reached David", `<p>Dear ${first},</p><p>Thank you for inviting David Adeoye Abodunrin to speak${row.org ? " with " + esc(row.org) : ""}. Your enquiry has reached his office and you will hear back within two working days.</p>
         <p>In the meantime, his talks, bios, headshots and host introduction are at <a href="https://www.deocoach.com/speaking">deocoach.com/speaking</a>.</p>`],
+      gold: ["Your Gold Card application has reached David", `<p>Dear ${first},</p><p>Thank you for applying for the DeoCoach Gold Card, the Inner Circle. Membership is personal and by application, with no more than 20 members a year.</p>
+        <p>David reviews every application himself. If yours is a fit, his office will contact you within five working days to arrange a private conversation, where the terms are shared.</p>`],
       bank: ["We've received your payment notice", `<p>Dear ${first},</p><p>Thank you. We've received your bank-transfer notice for <b>${esc(planName)}</b>${row.amount ? ` (${row.currency === "USD" ? "$" : "₦"}${row.amount.toLocaleString("en-GB")})` : ""}${row.ref ? `, reference <b>${esc(row.ref)}</b>` : ""}.</p>
         <p>As soon as the payment is confirmed (usually within one working day) your membership is switched on and you'll get a confirmation email.</p>`],
     }[kind];
     await mail(e, email, msg[0], wrap(msg[1]));
-    if (e.DIGEST_REPLY_TO) await mail(e, e.DIGEST_REPLY_TO, `${{ acw: "ACW registration", seminar: "ACN SEMINAR registration", exec: "COACHING / CONSULTING ENQUIRY", member: "Membership reservation", bank: "BANK TRANSFER to confirm", speak: "SPEAKING ENQUIRY" }[kind]}: ${name}${row.org ? " · " + row.org : ""}`,
+    if (e.DIGEST_REPLY_TO) await mail(e, e.DIGEST_REPLY_TO, `${{ acw: "ACW registration", seminar: "ACN SEMINAR registration", exec: "COACHING / CONSULTING ENQUIRY", member: "Membership reservation", bank: "BANK TRANSFER to confirm", speak: "SPEAKING ENQUIRY", gold: "GOLD CARD APPLICATION" }[kind]}: ${name}${row.org ? " · " + row.org : ""}`,
       `<div style="font-family:Arial,sans-serif;line-height:1.5"><p><b>${esc(name)}</b> · <a href="mailto:${esc(email)}">${esc(email)}</a>${row.phone ? " · " + esc(row.phone) : ""}</p>
       ${row.org || row.role ? `<p>${esc(row.role || "")}${row.role && row.org ? ", " : ""}${esc(row.org || "")}</p>` : ""}${row.segment ? `<p><b>Who:</b> ${esc(SEG[row.segment])}</p>` : ""}
       ${plan ? `<p><b>Plan:</b> ${esc(planName)} ${row.cycle ? "(" + row.cycle + "ly)" : ""} ${row.amount ? (row.currency === "USD" ? "$" : "₦") + row.amount : ""} ${row.ref ? "· ref " + esc(row.ref) : ""}</p>` : ""}
