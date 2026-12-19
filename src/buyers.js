@@ -16,27 +16,63 @@ async function buyTracked(){const cid=buyCityId(S.buy.place),ind=S.buy.ind||"",k
 function buyTrackedHTML(){const T=BUY.tracked;if(!T||T.loading)return"";const it=T.items||[];const tag=(x,p)=>((x.niches||[]).find(n=>String(n).startsWith(p))||"").slice(p.length);
  return `<div class="card" data-keep><h2>Spenders the engine keeps finding${S.buy.place?" · "+esc(S.buy.place):""}</h2><p class="small">A sweep runs every three hours, one industry in one city at a time, re-finding who spends on consulting, coaching, training, facilitation, mentoring, speakers and event hosts. Each re-sighting raises an organisation's rank, so this list keeps growing and re-ranking.${T.engine&&T.engine.task?` Last sweep: <b>${esc(T.engine.task)}</b>.`:""}</p>
  ${it.length?`<div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">${it.slice(0,24).map(x=>`<div class="card" style="margin:0;padding:10px"><div class="flex" style="justify-content:space-between;gap:8px"><b>${esc(x.name)}</b><span class="pill">Tier ${esc(tag(x,"tier:")||"?")}</span></div><div class="small muted">${esc(x.venue||"")}${(x.niches||[]).includes("emerging")?" · emerging":""} · seen ${x.seen||1}×</div>${x.audience?`<div class="small" style="margin-top:4px">${esc(x.audience)}</div>`:""}</div>`).join("")}</div>`:`<p class="small muted">${T.off?"The tracked list appears when DeoCoach runs on its own site.":"Nothing tracked here yet: the sweep reaches this industry and city in rotation. Run a map above to see it now."}</p>`}</div>`;}
-async function buyRun(){const f=k=>(document.getElementById(k)||{}).value||"";{const v=f("buyn"),fo=typeof focusById==="function"?focusById(v):null;if(fo){S.focus[focusRole()]=fo.id;S.buy.niche=fo.m;S.buy.focus=fo.n;}else{S.buy.niche=v;S.buy.focus="";}}S.buy.ind=f("buyi");S.buy.place=f("buyp").trim();S.buy.code=f("buyc").trim();save();
+async function buyRun(){const f=k=>(document.getElementById(k)||{}).value||"";{const v=f("buyn"),fo=typeof focusById==="function"?focusById(v):null;if(fo){S.focus[focusRole()]=fo.id;S.buy.niche=fo.m;}else{S.buy.niche=v;if(S.ev)S.ev.niche=v;}S.buy.focus=(nicheById(S.buy.niche)||{}).n||"";}S.buy.ind=f("buyi");S.buy.place=f("buyp").trim();S.buy.code=f("buyc").trim();save();
  if(!S.buy.place){BUY.msg="Add a city or country.";return render();}
  BUY.busy=true;BUY.msg="Mapping the buyers in "+S.buy.place+"… this searches the web and takes up to a minute.";render();
  const prof=typeof coachSummary==="function"?coachSummary():((S.profile||{}).name||"");
  try{const r=await fetch("/api/buyers",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({niche:S.buy.focus||(nicheById(S.buy.niche)||{}).n||S.buy.niche,industry:(typeof IND_N!=="undefined"&&IND_N[S.buy.ind])||S.buy.ind,place:S.buy.place,pro:(typeof PRO==="function"?PRO().n:"consultant"),role:(typeof PRO==="function"?PRO().k:"consultant"),profile:prof,code:S.buy.code})});const j=await r.json().catch(()=>({}));
   BUY.tkey="";if(!r.ok){BUY.msg=r.status===429?"You've run several maps this hour. Please try again shortly.":(j.error||"Couldn't build the map just now.");}else{j.role=focusRole();S.buy.res=j;BUY.msg="";save();}}
  catch(e){BUY.msg="Buyer Intelligence switches on when DeoCoach runs on its own site.";}BUY.busy=false;render();}
+// Pyramid: five tiers, lit by how many organisations the current map found in each
+function buyPyramid(R){const T=["Anchor","Major","Mid-market","Small & growing","Bottom of the pyramid"],c=[0,0,0,0,0];
+ if(R)(R.tiers||[]).forEach((t,i)=>{const k=Math.max(0,Math.min(4,(t.tier||i+1)-1));c[k]+=(t.orgs||[]).length;});
+ return `<div class="bi-pyr" aria-label="Five spender tiers">${T.map((l,i)=>`<div class="bi-tier t${i+1}${c[i]?" lit":""}" style="width:${38+i*15.5}%"><span>Tier ${i+1}</span><b>${esc(l)}</b>${c[i]?`<em>${c[i]}</em>`:""}</div>`).join("")}</div>`;}
+const BUY_CSS=`<style>
+.bi-hero{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:center}
+@media(max-width:860px){.bi-hero{grid-template-columns:1fr}}
+.bi-pyr{display:flex;flex-direction:column;align-items:center;gap:5px}
+.bi-tier{display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:rgba(var(--acc),.05);font-size:.78rem;color:var(--mute);transition:.3s}
+.bi-tier span{font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.bi-tier b{font-weight:600;color:var(--ink)}
+.bi-tier.lit{background:linear-gradient(90deg,rgba(var(--acc),.22),rgba(var(--acc2),.32));border-color:var(--gold2)}
+.bi-tier em{font-style:normal;font-weight:700;color:var(--gold2);margin-left:2px}
+.bi-steps{display:grid;gap:14px;margin-top:1.2rem}
+.bi-step{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}
+.bi-num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.85rem;color:var(--bg);background:var(--gold2)}
+.bi-lab{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:.35rem 0 .45rem}
+.bi-run{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--line)}
+.bi-run .btn{font-size:1.02rem;padding:.8rem 1.5rem}
+.bi-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:1rem}
+.bi-stat{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2)}
+.bi-stat b{display:block;font-size:1.5rem;color:var(--gold2);line-height:1.1}
+.bi-stat span{font-size:.74rem;color:var(--mute)}
+.bi-th{display:flex;align-items:center;gap:10px;margin:1.6rem 0 .7rem}
+.bi-badge{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;padding:4px 10px;border-radius:999px;color:var(--bg);background:var(--gold2)}
+.bi-th.t2 .bi-badge{opacity:.88}.bi-th.t3 .bi-badge{opacity:.76}.bi-th.t4 .bi-badge{opacity:.64}.bi-th.t5 .bi-badge{opacity:.52}
+.bi-th h2{margin:0;font-size:1.25rem}
+.bi-load{display:grid;gap:8px;margin-top:1rem}
+.bi-load i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,rgba(var(--acc),.08),rgba(var(--acc),.24),rgba(var(--acc),.08));background-size:200% 100%;animation:biShim 1.4s linear infinite}
+@keyframes biShim{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.bi-load i{animation:none}}
+</style>`;
 V.buyers=()=>{setTimeout(buyTracked,0);const R=S.buy.res&&(S.buy.res.role||"coach")===focusRole()?S.buy.res:null,full=R&&R.full,inds=typeof INDUSTRIES!=="undefined"?INDUSTRIES:[];const n=S.buy.niche||(typeof evNiche==="function"?evNiche():"exec");
  const T=["Anchor spenders","Major spenders","Mid-market","Small and growing","Bottom of the pyramid"];
- return `<div class="card"><div class="kicker">FUTURES & OPPORTUNITIES · BUYER INTELLIGENCE · FIRM AND GOLD CARD</div><h1>Buyer Intelligence</h1>
- <p class="lead1">Who pays for ${esc(PRO().act)}, in tiers from the biggest to the bottom of the pyramid; who is emerging; who won the last contracts; how each one buys; who decides, by role; the EOIs and tenders likely to come; the partners and communities that open doors; and how you rank against the opportunity. Built from live web sources and the seismic and happenstance signals behind the Events Radar.</p>
- <p class="small" style="margin:.8rem 0 0"><b>Viewing as:</b> choose your role. Each role has its own focus list and its own kind of buyer.</p>${roleChips()}
- <div class="grid g3" style="margin-top:1rem"><label>${focusLabel()}<select id="buyn" onchange="focusPick(this.value,'buy.niche')">${focusOptions(n)}</select></label>
- <label>Industry<select id="buyi" onchange="S.buy.ind=this.value;save()">${inds.map(([k,v])=>`<option value="${k}" ${k===S.buy.ind?"selected":""}>${esc(v)}</option>`).join("")}</select></label>
- <label>City or country<input id="buyp" oninput="S.buy.place=this.value" value="${esc(S.buy.place||"")}" placeholder="e.g. Lagos, Nigeria"></label>
- <label>Member access code<input id="buyc" oninput="S.buy.code=this.value" value="${esc(S.buy.code||"")}" placeholder="Firm and Gold Card members"></label></div>
- <div class="flex" style="gap:10px;flex-wrap:wrap;margin-top:1rem;align-items:center"><button class="btn" ${BUY.busy?"disabled":""} onclick="buyRun()">${BUY.busy?"Mapping…":"Map the buyers ▸"}</button><a class="btn sm ghost" href="#member">Firm and Gold Card plans ▸</a><a class="btn sm ghost" href="#events">Events Radar ▸</a><a class="btn sm ghost" href="#bodies">Bodies Map ▸</a></div>
- ${BUY.msg?`<p class="small" style="margin-top:.6rem">${esc(BUY.msg)}</p>`:""}
- <p class="small muted" style="margin-top:.6rem">Decision-makers are shown by role. Use the LinkedIn buttons to see the real people yourself. Spend bands, willingness to buy and fit are DeoCoach estimates from public signals, not guarantees.</p></div>
- ${R?`<div data-keep><div class="card"><div class="kicker">${esc(R.niche)} · ${esc(R.industry)} · ${esc(R.place)}${full?"":" · PREVIEW"}</div><p style="margin:.4rem 0 0">${esc(R.summary||"")}</p></div>
- ${R.tiers.map((t,i)=>`<h2 class="sech">Tier ${t.tier||i+1} · ${esc(t.label||T[i]||"")}</h2><div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">${t.orgs.map(g=>buyOrg(g,full)).join("")}</div>`).join("")}
+ const orgN=R?(R.tiers||[]).reduce((a,t)=>a+(t.orgs||[]).length,0):0;
+ return `${BUY_CSS}<div class="card"><div class="kicker">FUTURES & OPPORTUNITIES · BUYER INTELLIGENCE · FIRM AND GOLD CARD</div>
+ <div class="bi-hero"><div><h1 style="margin-bottom:.4rem">Buyer Intelligence</h1>
+ <p class="lead1">Who pays for ${esc(PRO().act)}, from the anchor spenders down to the bottom of the pyramid. See who is emerging, who won the last contracts, how each buyer decides, the tenders likely to come, and how you rank. Rankings refresh with every sweep.</p></div>
+ ${buyPyramid(R)}</div>
+ <div class="bi-steps">
+ <div class="bi-step"><div class="bi-num">1</div><div><div class="bi-lab">Your role</div>${roleChips()}</div></div>
+ <div class="bi-step"><div class="bi-num">2</div><div><div class="bi-lab">Your focus</div><div class="grid g2"><label>${focusLabel()}<select id="buyn" onchange="focusPick(this.value,'buy.niche')">${focusOptions(n)}</select></label>${subField()}</div></div></div>
+ <div class="bi-step"><div class="bi-num">3</div><div><div class="bi-lab">Where to look</div><div class="grid g2"><label>Industry<select id="buyi" onchange="S.buy.ind=this.value;save()">${inds.map(([k,v])=>`<option value="${k}" ${k===S.buy.ind?"selected":""}>${esc(v)}</option>`).join("")}</select></label>
+ <label>City or country<input id="buyp" oninput="S.buy.place=this.value" value="${esc(S.buy.place||"")}" placeholder="e.g. Lagos, Nigeria"></label></div></div></div>
+ <div class="bi-step"><div class="bi-num">4</div><div><div class="bi-lab">Member access <span style="text-transform:none;letter-spacing:0">(Firm and Gold Card; leave blank for a free preview)</span></div><label style="max-width:420px">Access code<input id="buyc" oninput="S.buy.code=this.value" value="${esc(S.buy.code||"")}" placeholder="Your member code"></label></div></div></div>
+ <div class="bi-run"><button class="btn" ${BUY.busy?"disabled":""} onclick="buyRun()">${BUY.busy?"Mapping the buyers…":"Map the buyers ▸"}</button><a class="btn sm ghost" href="#member">Firm and Gold Card ▸</a><a class="btn sm ghost" href="#events">Events Radar ▸</a><a class="btn sm ghost" href="#bodies">Bodies Map ▸</a></div>
+ ${BUY.busy?`<div class="bi-load" aria-live="polite"><p class="small" style="margin:0">Searching annual reports, budgets, procurement notices and the news for ${esc(S.buy.place||"your market")}. This takes up to a minute.</p><i style="width:92%"></i><i style="width:78%"></i><i style="width:64%"></i></div>`:BUY.msg?`<p class="small" style="margin-top:.6rem">${esc(BUY.msg)}</p>`:""}
+ <p class="small muted" style="margin-top:.8rem">Decision-makers are shown by role; use the LinkedIn buttons to see the real people yourself. Spend bands, willingness to buy and fit are DeoCoach estimates from public signals, not guarantees.</p></div>
+ ${R?`<div data-keep><div class="card"><div class="kicker">${esc(R.niche)} · ${esc(R.industry)} · ${esc(R.place)}${full?"":" · PREVIEW"}</div><h2 style="margin:.3rem 0 .2rem">The buyer map</h2><p style="margin:.4rem 0 0">${esc(R.summary||"")}</p><div class="bi-stats"><div class="bi-stat"><b>${orgN}</b><span>organisations shown</span></div>${!full&&R.locked?`<div class="bi-stat"><b>${R.locked.tiers||0}</b><span>more in the full map</span></div>`:""}<div class="bi-stat"><b>${full?(R.tenders||[]).length:(R.locked&&R.locked.tenders)||"·"}</b><span>projected EOIs and tenders</span></div><div class="bi-stat"><b>${full?(R.awards||[]).length:(R.locked&&R.locked.awards)||"·"}</b><span>recent contract winners</span></div>${full&&R.fit!=null?`<div class="bi-stat"><b>${R.fit}</b><span>your fit score /100</span></div>`:""}</div></div>
+ ${R.tiers.map((t,i)=>`<div class="bi-th t${t.tier||i+1}"><span class="bi-badge">Tier ${t.tier||i+1}</span><h2>${esc(t.label||T[i]||"")}</h2></div><div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">${t.orgs.map(g=>buyOrg(g,full)).join("")}</div>`).join("")}
  ${!full?`<div class="card" style="border-color:var(--gold2)"><h2 style="margin-top:0">The full map is for Firm and Gold Card members</h2><p>Unlock ${R.locked?`<b>${R.locked.tiers}</b> more organisations across all five tiers, `:""}how each buys, who decides and where the final say sits, willingness-to-buy rankings, ${R.locked&&R.locked.tenders?`<b>${R.locked.tenders}</b> projected EOIs and tenders, `:"projected EOIs and tenders, "}${R.locked&&R.locked.awards?`<b>${R.locked.awards}</b> recent contract winners, `:"recent contract winners, "}partners and communities, and your SWOT and fit rank.</p><div class="flex" style="gap:10px;flex-wrap:wrap"><a class="btn" href="#member">See Firm and Gold Card ▸</a></div></div>`:`
  ${R.emerging.length?`<div class="card"><h2>Emerging spenders</h2>${R.emerging.map(e=>`<div class="hap"><b>${esc(e.name)}</b><p class="small">${esc(e.why)}</p>${buySocial(e.name,R.place)}</div>`).join("")}</div>`:""}
  ${R.tenders.length?`<div class="card"><h2>EOIs, tenders and bids likely to come</h2>${R.tenders.map(e=>`<div class="hap"><div class="flex" style="justify-content:space-between;gap:8px"><b>${esc(e.title)}</b><span class="pill">${esc(e.expected)}</span></div><p class="small">${esc(e.buyer)} · <span class="muted">Basis: ${esc(e.basis)}</span>${e.url?` · <a target="_blank" rel="noopener" href="${esc(e.url)}">Source ↗</a>`:""}</p></div>`).join("")}<p class="small muted">Projections, not published notices. Set alerts on the <a href="#opps">Opportunity Desk</a> to catch them when they appear.</p></div>`:""}
@@ -48,6 +84,6 @@ V.buyers=()=>{setTimeout(buyTracked,0);const R=S.buy.res&&(S.buy.res.role||"coac
  ${R.first_moves.length?`<h3>Your next 30 days</h3><ol class="small">${R.first_moves.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:""}<p class="small muted">The SWOT uses your DeoCoach profile. Fill in My profile for a sharper read.</p></div>`:""}`}
  ${(R.sources||[]).length?`<details class="card"><summary><b>Sources (${R.sources.length})</b></summary>${R.sources.map(s=>`<p class="small"><a target="_blank" rel="noopener" href="${esc(s.url)}">${esc(s.title||s.url)} ↗</a></p>`).join("")}</details>`:""}</div>`:""}
  ${buyTrackedHTML()}
- <div class="card"><h2>Best-in-class buyer platforms to use alongside</h2><p class="small">Outside services that aggregate potential buyers, contacts and tenders. Some are paid. DeoCoach tells you who to look for; these help you reach them.</p>
- <div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">${BUY_PLATFORMS.map(([n,w,u])=>`<a class="card" target="_blank" rel="noopener" href="${u}" style="margin:0;padding:12px;text-decoration:none"><b>${esc(n)} ↗</b><div class="small muted">${esc(w)}</div></a>`).join("")}</div></div>`;};
+ <details class="card"><summary><b>Best-in-class buyer platforms to use alongside</b> <span class="small muted">(12)</span></summary><p class="small">Outside services that aggregate potential buyers, contacts and tenders. Some are paid. DeoCoach tells you who to look for; these help you reach them.</p>
+ <div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">${BUY_PLATFORMS.map(([n,w,u])=>`<a class="card" target="_blank" rel="noopener" href="${u}" style="margin:0;padding:12px;text-decoration:none"><b>${esc(n)} ↗</b><div class="small muted">${esc(w)}</div></a>`).join("")}</div></details>`;};
 AFTER.buyers=()=>{};

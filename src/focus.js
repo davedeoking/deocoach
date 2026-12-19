@@ -11,6 +11,7 @@ const FOCUS={
   ["opex","Operational excellence, Lean & Six Sigma","operational excellence consultant","mgr"],
   ["od","Organisational development & change","organisational development change management consultant","mgr"],
   ["hr","HR, talent & reward","human resources consultant","mgr"],
+  ["reward","Compensation, benefits & reward","compensation and benefits consultant","mgr"],
   ["search","Recruitment & executive search","executive search","career"],
   ["learn","Learning & capacity building","capacity building consultant","mgr"],
   ["pmo","Project, programme & PMO","project management consultant","mgr"],
@@ -30,6 +31,12 @@ const FOCUS={
   ["book","Bookkeeping, payroll & outsourced finance","bookkeeping payroll outsourcing","sme"],
   ["deals","Transactions, M&A & investment readiness","transaction advisory","money"],
   ["fintech","Financial inclusion & fintech","financial inclusion consultant","money"],
+  // Insurance and pensions
+  ["ins","Insurance strategy & transformation","insurance consultant","money"],
+  ["insbrok","Insurance broking & risk advisory","insurance broking risk advisory","money"],
+  ["claims","Claims, underwriting & loss adjusting","claims underwriting consultant","money"],
+  ["insreg","Insurance regulation, recapitalisation & IFRS 17","IFRS 17 insurance regulation consultant","money"],
+  ["pens","Pensions & retirement advisory","pensions advisory","money"],
   // Governance, risk and compliance
   ["grc","GRC, risk, audit & compliance","risk compliance consultant","exec"],
   ["board","Corporate governance & board advisory","board evaluation corporate governance consultant","exec"],
@@ -86,7 +93,8 @@ const FOCUS={
   ["family","Family business & succession","succession planning consultant","family"],
   ["wellb","Employee wellbeing & workplace health","employee wellbeing consultant","well"],
   ["immig","Immigration & global mobility","global mobility consultant","global"],
-  ["lang","Translation & localisation","translation localisation services","global"]],
+  ["lang","Translation & localisation","translation localisation services","global"],
+  ["other","Something else (type it as a sub-niche)","consultant","mgr"]],
  trainer:[
   ["lead","Leadership & management training","leadership training","mgr"],
   ["exec","Executive education & board training","executive education","exec"],
@@ -107,7 +115,8 @@ const FOCUS={
   ["faith","Faith & ministry leadership training","ministry leadership training","faith"],
   ["ttt","Train-the-trainer & facilitation skills","train the trainer","coach"],
   ["well","Wellbeing & resilience training","resilience training","well"],
-  ["green","Sustainability & ESG training","ESG training","green"]],
+  ["green","Sustainability & ESG training","ESG training","green"],
+  ["other","Something else (type it as a sub-niche)","training","mgr"]],
  facilitator:[
   ["strat","Strategy retreats & board away-days","strategy retreat facilitation","exec"],
   ["plan","Business & annual planning sessions","planning workshop facilitation","mgr"],
@@ -123,7 +132,8 @@ const FOCUS={
   ["family","Family business & governance councils","family business facilitation","family"],
   ["faith","Church & ministry retreats","ministry retreat facilitation","faith"],
   ["youth","Youth & student programmes","youth workshop facilitation","youth"],
-  ["virtual","Virtual & hybrid workshops","virtual facilitation","ai"]],
+  ["virtual","Virtual & hybrid workshops","virtual facilitation","ai"],
+  ["other","Something else (type it as a sub-niche)","facilitation","mgr"]],
  mentor:[
   ["grad","Graduate & early-career mentoring","graduate mentoring programme","career"],
   ["founder","Founder & startup accelerator mentoring","accelerator mentor","sme"],
@@ -136,7 +146,8 @@ const FOCUS={
   ["faith","Faith & ministry mentoring","ministry mentoring","faith"],
   ["family","Next-generation family business mentoring","next generation mentoring","family"],
   ["creative","Creative industry mentoring","creative mentoring programme","creative"],
-  ["prog","Corporate mentoring programme design","mentoring programme design","coach"]],
+  ["prog","Corporate mentoring programme design","mentoring programme design","coach"],
+  ["other","Something else (type it as a sub-niche)","mentoring","career"]],
  speaker:[
   ["lead","Leadership & management","leadership keynote","mgr"],
   ["future","Futurism, AI & the future of work","future of work keynote","ai"],
@@ -152,7 +163,8 @@ const FOCUS={
   ["well","Wellbeing & performance","wellbeing speaker","well"],
   ["green","Energy, climate & sustainability","sustainability keynote","green"],
   ["gov","Public policy & governance","governance speaker","gov"],
-  ["creative","Creative economy & culture","creative economy speaker","creative"]],
+  ["creative","Creative economy & culture","creative economy speaker","creative"],
+  ["other","Something else (type it as a sub-niche)","keynote speaker","mgr"]],
  mc:[
   ["conf","Corporate conferences & summits","conference MC","exec"],
   ["awards","Awards nights & galas","awards host","sales"],
@@ -167,7 +179,8 @@ const FOCUS={
   ["fest","Festivals, concerts & entertainment","festival host","creative"],
   ["sport","Sports events","sports event host","youth"],
   ["campus","Campus, youth & graduation events","graduation MC","youth"],
-  ["charity","Charity & fundraising events","fundraising gala host","faith"]]
+  ["charity","Charity & fundraising events","fundraising gala host","faith"],
+  ["other","Something else (type it as a sub-niche)","event host","sales"]]
 };
 // Turn the compact rows into objects: {id, n, kw, m}
 Object.keys(FOCUS).forEach(k=>{FOCUS[k]=FOCUS[k].map(([id,n,kw,m])=>({id:k+"-"+id,n,kw,m}));});
@@ -185,7 +198,7 @@ function focusOptions(curBase){const k=focusRole(),L=focusList(k);
  const cur=focusCur(),sel=cur&&cur.m===curBase?cur.id:(L.find(x=>x.m===curBase)||{}).id;
  return L.map(x=>`<option value="${x.id}" ${x.id===sel?"selected":""}>${esc(x.n)}</option>`).join("");}
 // Handle a pick: remember the role focus, then write its base niche to the page's state path (e.g. "ev.niche").
-function focusPick(v,path){const f=focusById(v);if(f){S.focus[focusRole()]=f.id;v=f.m;focusSync();}
+function focusPick(v,path){const f=focusById(v);if(f){S.focus[focusRole()]=f.id;v=f.m;focusSync();}else if(focusRole()==="coach"&&NICHES.some(x=>x.id===v)){S.ev=S.ev||{};S.ev.niche=v;if(S.buy)S.buy.niche=v;}
  if(path){const ks=path.split(".");let o=S;for(let i=0;i<ks.length-1;i++){o[ks[i]]=o[ks[i]]||{};o=o[ks[i]];}o[ks[ks.length-1]]=v;}
  save();render();}
 // Keep every page on the same choice: the role's focus decides the base niche used by Events, Bodies, Buyers and Sonar.

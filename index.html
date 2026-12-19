@@ -664,7 +664,7 @@ function setv(path,val,rerender){const p=path.split(".");let o=S;for(let i=0;i<p
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast("Copied");}catch(e){toast("Copy not allowed here — select and copy manually");}}
 function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 // Role-aware: when the person has picked a focus for a non-coach role, the base niche it maps to carries that focus's name.
-function nicheById(id){const n=NICHES.find(x=>x.id===id);let f=null;try{f=focusCur();}catch(e){}return n&&f&&f.m===id?Object.assign({},n,{n:f.n,focus:f.id,kw:f.kw}):n;}
+function nicheById(id){const n=NICHES.find(x=>x.id===id);let f=null,nm="";try{f=focusActive();nm=f?focusFull(f):"";}catch(e){}return n&&f&&f.m===id&&nm&&nm!==n.n?Object.assign({},n,{n:nm,focus:f.id,kw:f.kw}):n;}
 const cityById=id=>CITIES.find(c=>c.id===id);
 
 const LOOKS={"indaba": {"name": "Indaba", "tag": "Firelight, ochre and beadwork — the gathering", "bg": "rgb(26,15,9)", "acc": "rgb(232,146,54)", "head": "Gather. Listen. See where coaching is going."}, "royal": {"name": "Royal Horizon", "tag": "Navy night and old gold", "bg": "rgb(7,13,36)", "acc": "rgb(201,168,76)", "head": "See where coaching is going \u2014 and get there first."}, "constellation": {"name": "Constellation", "tag": "Gold light on a violet sky", "bg": "rgb(5,6,17)", "acc": "rgb(236,219,170)", "head": "Every coach has a star map. Find yours."}, "savannah": {"name": "Savannah Gold", "tag": "Dusk over the savannah", "bg": "rgb(24,13,8)", "acc": "rgb(232,164,64)", "head": "The future belongs to coaches who move early."}, "kente": {"name": "Kente Royale", "tag": "Bold gold, emerald and crimson", "bg": "rgb(8,8,8)", "acc": "rgb(245,192,32)", "head": "Bold coaches build Africa's future."}, "adire": {"name": "Adire Indigo", "tag": "Indigo cloth and silver", "bg": "rgb(9,15,46)", "acc": "rgb(204,218,255)", "head": "Read the patterns. Weave your future."}, "emerald": {"name": "Emerald Boardroom", "tag": "Private-bank calm", "bg": "rgb(10,30,25)", "acc": "rgb(216,192,134)", "head": "Coaching, examined with care."}, "couture": {"name": "Couture", "tag": "Fashion-magazine luxury", "bg": "rgb(10,10,10)", "acc": "rgb(234,100,30)", "head": "The art of the coaching business."}, "ivory": {"name": "Ivory Gallery", "tag": "Light, airy and gilded", "bg": "rgb(250,246,236)", "acc": "rgb(146,108,26)", "head": "Your gift, made visible and valuable."}, "aurora": {"name": "Aurora", "tag": "Northern lights and glass", "bg": "rgb(5,11,18)", "acc": "rgb(128,244,220)", "head": "Find the coach you were made to be."}};
@@ -1208,6 +1208,7 @@ const FOCUS={
   ["opex","Operational excellence, Lean & Six Sigma","operational excellence consultant","mgr"],
   ["od","Organisational development & change","organisational development change management consultant","mgr"],
   ["hr","HR, talent & reward","human resources consultant","mgr"],
+  ["reward","Compensation, benefits & reward","compensation and benefits consultant","mgr"],
   ["search","Recruitment & executive search","executive search","career"],
   ["learn","Learning & capacity building","capacity building consultant","mgr"],
   ["pmo","Project, programme & PMO","project management consultant","mgr"],
@@ -1227,6 +1228,12 @@ const FOCUS={
   ["book","Bookkeeping, payroll & outsourced finance","bookkeeping payroll outsourcing","sme"],
   ["deals","Transactions, M&A & investment readiness","transaction advisory","money"],
   ["fintech","Financial inclusion & fintech","financial inclusion consultant","money"],
+  // Insurance and pensions
+  ["ins","Insurance strategy & transformation","insurance consultant","money"],
+  ["insbrok","Insurance broking & risk advisory","insurance broking risk advisory","money"],
+  ["claims","Claims, underwriting & loss adjusting","claims underwriting consultant","money"],
+  ["insreg","Insurance regulation, recapitalisation & IFRS 17","IFRS 17 insurance regulation consultant","money"],
+  ["pens","Pensions & retirement advisory","pensions advisory","money"],
   // Governance, risk and compliance
   ["grc","GRC, risk, audit & compliance","risk compliance consultant","exec"],
   ["board","Corporate governance & board advisory","board evaluation corporate governance consultant","exec"],
@@ -1283,7 +1290,8 @@ const FOCUS={
   ["family","Family business & succession","succession planning consultant","family"],
   ["wellb","Employee wellbeing & workplace health","employee wellbeing consultant","well"],
   ["immig","Immigration & global mobility","global mobility consultant","global"],
-  ["lang","Translation & localisation","translation localisation services","global"]],
+  ["lang","Translation & localisation","translation localisation services","global"],
+  ["other","Something else (type it as a sub-niche)","consultant","mgr"]],
  trainer:[
   ["lead","Leadership & management training","leadership training","mgr"],
   ["exec","Executive education & board training","executive education","exec"],
@@ -1304,7 +1312,8 @@ const FOCUS={
   ["faith","Faith & ministry leadership training","ministry leadership training","faith"],
   ["ttt","Train-the-trainer & facilitation skills","train the trainer","coach"],
   ["well","Wellbeing & resilience training","resilience training","well"],
-  ["green","Sustainability & ESG training","ESG training","green"]],
+  ["green","Sustainability & ESG training","ESG training","green"],
+  ["other","Something else (type it as a sub-niche)","training","mgr"]],
  facilitator:[
   ["strat","Strategy retreats & board away-days","strategy retreat facilitation","exec"],
   ["plan","Business & annual planning sessions","planning workshop facilitation","mgr"],
@@ -1320,7 +1329,8 @@ const FOCUS={
   ["family","Family business & governance councils","family business facilitation","family"],
   ["faith","Church & ministry retreats","ministry retreat facilitation","faith"],
   ["youth","Youth & student programmes","youth workshop facilitation","youth"],
-  ["virtual","Virtual & hybrid workshops","virtual facilitation","ai"]],
+  ["virtual","Virtual & hybrid workshops","virtual facilitation","ai"],
+  ["other","Something else (type it as a sub-niche)","facilitation","mgr"]],
  mentor:[
   ["grad","Graduate & early-career mentoring","graduate mentoring programme","career"],
   ["founder","Founder & startup accelerator mentoring","accelerator mentor","sme"],
@@ -1333,7 +1343,8 @@ const FOCUS={
   ["faith","Faith & ministry mentoring","ministry mentoring","faith"],
   ["family","Next-generation family business mentoring","next generation mentoring","family"],
   ["creative","Creative industry mentoring","creative mentoring programme","creative"],
-  ["prog","Corporate mentoring programme design","mentoring programme design","coach"]],
+  ["prog","Corporate mentoring programme design","mentoring programme design","coach"],
+  ["other","Something else (type it as a sub-niche)","mentoring","career"]],
  speaker:[
   ["lead","Leadership & management","leadership keynote","mgr"],
   ["future","Futurism, AI & the future of work","future of work keynote","ai"],
@@ -1349,7 +1360,8 @@ const FOCUS={
   ["well","Wellbeing & performance","wellbeing speaker","well"],
   ["green","Energy, climate & sustainability","sustainability keynote","green"],
   ["gov","Public policy & governance","governance speaker","gov"],
-  ["creative","Creative economy & culture","creative economy speaker","creative"]],
+  ["creative","Creative economy & culture","creative economy speaker","creative"],
+  ["other","Something else (type it as a sub-niche)","keynote speaker","mgr"]],
  mc:[
   ["conf","Corporate conferences & summits","conference MC","exec"],
   ["awards","Awards nights & galas","awards host","sales"],
@@ -1364,7 +1376,8 @@ const FOCUS={
   ["fest","Festivals, concerts & entertainment","festival host","creative"],
   ["sport","Sports events","sports event host","youth"],
   ["campus","Campus, youth & graduation events","graduation MC","youth"],
-  ["charity","Charity & fundraising events","fundraising gala host","faith"]]
+  ["charity","Charity & fundraising events","fundraising gala host","faith"],
+  ["other","Something else (type it as a sub-niche)","event host","sales"]]
 };
 // Turn the compact rows into objects: {id, n, kw, m}
 Object.keys(FOCUS).forEach(k=>{FOCUS[k]=FOCUS[k].map(([id,n,kw,m])=>({id:k+"-"+id,n,kw,m}));});
@@ -1382,7 +1395,7 @@ function focusOptions(curBase){const k=focusRole(),L=focusList(k);
  const cur=focusCur(),sel=cur&&cur.m===curBase?cur.id:(L.find(x=>x.m===curBase)||{}).id;
  return L.map(x=>`<option value="${x.id}" ${x.id===sel?"selected":""}>${esc(x.n)}</option>`).join("");}
 // Handle a pick: remember the role focus, then write its base niche to the page's state path (e.g. "ev.niche").
-function focusPick(v,path){const f=focusById(v);if(f){S.focus[focusRole()]=f.id;v=f.m;focusSync();}
+function focusPick(v,path){const f=focusById(v);if(f){S.focus[focusRole()]=f.id;v=f.m;focusSync();}else if(focusRole()==="coach"&&NICHES.some(x=>x.id===v)){S.ev=S.ev||{};S.ev.niche=v;if(S.buy)S.buy.niche=v;}
  if(path){const ks=path.split(".");let o=S;for(let i=0;i<ks.length-1;i++){o[ks[i]]=o[ks[i]]||{};o=o[ks[i]];}o[ks[ks.length-1]]=v;}
  save();render();}
 // Keep every page on the same choice: the role's focus decides the base niche used by Events, Bodies, Buyers and Sonar.
@@ -1398,6 +1411,130 @@ function roleChips(){const cur=focusRole();return `<div class="flex" data-keep s
 if(typeof proPrimary==="function"){const _proPrimary=proPrimary;proPrimary=function(k){S.pros=[k,...S.pros.filter(x=>x!==k)];focusSync();_proPrimary(k);};}
 try{focusSync();}catch(e){}
 if(typeof proTap==="function"){const _proTap=proTap;proTap=function(k){const r=_proTap(k);try{focusSync();}catch(e){}return r;};}
+
+// ===== Sub-niches: the second level under every focus, for every role =====
+// Keys are focus ids (role-prefixed, e.g. "consultant-hr") or the coaching niche ids (e.g. "exec").
+// People can also type their own sub-niche; the engine records it (api/niches) and offers the most-asked ones to everyone.
+const SUBS={
+ // ---- Consultant: people
+ "consultant-hr":["HR strategy & operating model","Workforce planning","Talent acquisition & employer brand","Employee relations & industrial relations","HR policies & handbooks","HRIS & people analytics","Performance management","Succession & talent reviews","Culture & engagement surveys","DEI strategy","HR audit & compliance","Organisation design & right-sizing"],
+ "consultant-reward":["Pay structures & salary benchmarking","Job evaluation & grading","Executive compensation & LTIPs","Bonus & incentive design","Sales commission plans","Benefits design & total reward","Pensions & retirement benefits","Pay equity & gender pay gap","Remuneration committee advisory","Expatriate & global mobility pay","Payroll & reward audits"],
+ "consultant-search":["Executive & C-suite search","Board & non-executive search","CIO, CTO & technology leadership search","CFO & finance leadership search","Mid-level professional recruitment","Graduate & early-career recruitment","Assessment centres & psychometrics","Recruitment process outsourcing (RPO)","Diaspora & returnee talent"],
+ "consultant-od":["Change management","Culture transformation","Organisation design","Post-merger integration (people)","Leadership development programmes","Team effectiveness","Employee experience"],
+ "consultant-learn":["Learning needs analysis","Academy & corporate university design","E-learning & digital learning","Leadership programmes","Technical & regulatory training","Capacity building for donors & government"],
+ "consultant-wellb":["Employee assistance programmes","Mental health at work (non-clinical)","Wellbeing strategy","Burnout & resilience programmes","Hybrid work design"],
+ // ---- Consultant: finance, assurance and tax
+ "consultant-audit":["Statutory financial statement audit","IFRS conversion & first-time adoption","Audit readiness & PBC support","Special-purpose audits","Donor & grant audits","Quality assurance reviews","Audit committee support"],
+ "consultant-iaudit":["Internal audit outsourcing & co-sourcing","Risk-based audit planning","IT & cyber audit","Controls testing (ICFR, SOX)","Internal audit quality assessments","Fraud risk assessments","Audit committee advisory"],
+ "consultant-tax":["Corporate income tax","VAT & indirect taxes","Personal income tax & PAYE","Transfer pricing","Tax reform impact (Nigeria Tax Act)","Tax audits & disputes","International tax & treaties","Tax incentives & pioneer status","Tax technology & e-invoicing","Expatriate tax"],
+ "consultant-acct":["IFRS reporting & disclosures","Management accounting & FP&A","Cost accounting & costing","Budgeting & forecasting","Financial close & reporting automation","IPSAS for public sector","Sustainability reporting (IFRS S1/S2)"],
+ "consultant-fin":["Finance function transformation","Cash flow & working capital","Financial controls & policies","Accounting systems implementation","CFO advisory"],
+ "consultant-forensic":["Fraud investigations","Asset tracing","Litigation support & expert witness","Anti-bribery & corruption reviews","Whistleblowing programmes","Procurement fraud reviews"],
+ "consultant-value":["Business valuation","Financial modelling","Purchase price allocation","Impairment testing","Feasibility & investment appraisal"],
+ "consultant-restr":["Turnaround & restructuring","Insolvency & receivership","Debt restructuring","Business recovery plans"],
+ "consultant-actu":["Insurance actuarial valuations","Pension & gratuity valuations (IAS 19)","IFRS 17 actuarial support","Pricing & product design","Capital & solvency modelling"],
+ "consultant-treas":["Treasury policy & governance","FX risk management","Cash pooling & liquidity","Bank relationship management"],
+ "consultant-book":["Bookkeeping & accounts outsourcing","Payroll outsourcing","Company accounts & filings","SME finance support"],
+ "consultant-deals":["Financial due diligence","M&A advisory","Investment readiness & pitch support","Capital raising","Commercial due diligence"],
+ "consultant-fintech":["Digital lending","Payments & wallets","Open banking","Agent banking networks","Microfinance transformation","Regulatory sandbox applications"],
+ // ---- Consultant: insurance and pensions
+ "consultant-ins":["Insurance company strategy","Product development & bancassurance","Distribution & agency transformation","Digital insurance & insurtech","Microinsurance & inclusive insurance","Customer experience in insurance","Insurance mergers & acquisitions"],
+ "consultant-insbrok":["Corporate risk management & insurance programmes","Reinsurance advisory","Specialty risks (oil & gas, marine, aviation)","Employee benefits & group life","Health insurance (HMO) advisory","Risk surveys & loss prevention"],
+ "consultant-claims":["Claims process improvement","Loss adjusting","Underwriting standards & guidelines","Fraud in claims","Claims systems"],
+ "consultant-insreg":["Recapitalisation & capital raising (NAICOM)","IFRS 17 implementation","Solvency & risk-based capital","Regulatory compliance & reporting","Insurance governance & board advisory"],
+ "consultant-pens":["Pension fund administration advisory","Pension investment & asset allocation","Micro-pensions","Gratuity & end-of-service schemes","Pension compliance & audits"],
+ // ---- Consultant: governance, risk and law
+ "consultant-grc":["Enterprise risk management (ERM)","Regulatory compliance programmes","AML/CFT compliance","Operational risk","Business continuity & resilience","Third-party risk","Compliance monitoring & testing","ESG risk"],
+ "consultant-board":["Board evaluation","Board charters & governance codes","Director training & induction","Board succession","Family & founder governance","Corporate governance audits (FRC code)"],
+ "consultant-cosec":["Company secretarial outsourcing","Statutory filings (CAC)","AGM planning & management","Beneficial ownership registers"],
+ "consultant-ir":["Investor presentations & results","IPO readiness","ESG investor communications","Shareholder engagement"],
+ "consultant-legal":["Regulatory licensing","Contracts & commercial advisory","Employment law advisory","Dispute resolution & arbitration"],
+ "consultant-dp":["NDPA compliance programmes","UK GDPR compliance","Data protection impact assessments","DPO-as-a-service","Privacy notices & policies","Data breach response"],
+ // ---- Consultant: technology
+ "consultant-cyber":["Cybersecurity strategy","Penetration testing & red teaming","Security operations (SOC)","ISO 27001 implementation","Cloud security","Incident response","Security awareness","Identity & access management","OT & industrial security"],
+ "consultant-aigov":["AI strategy & use-case roadmap","AI governance & ethics","AI risk & EU AI Act readiness","Generative AI adoption","AI literacy programmes","Model risk management"],
+ "consultant-digital":["Digital strategy","Process automation & RPA","Customer digital journeys","Digital operating models","Legacy modernisation"],
+ "consultant-it":["ERP selection & implementation","Core banking systems","IT strategy & governance","IT service management (ITIL)","Systems integration"],
+ "consultant-data":["Data strategy","Business intelligence & dashboards","Data governance","Data engineering","Advanced analytics"],
+ // ---- Consultant: markets and communications
+ "consultant-mkt":["Brand strategy & positioning","Marketing strategy","Digital & social media marketing","Content strategy","Market entry & go-to-market","Advertising & media planning","Rebranding"],
+ "consultant-pr":["Media relations","Crisis communications & issues management","Reputation management","Executive positioning & thought leadership","CSR & sustainability communications","Financial & investor communications","Speechwriting","Media training"],
+ "consultant-pa":["Government relations","Public policy advocacy","Regulatory engagement","Stakeholder mapping","Legislative monitoring"],
+ "consultant-icomms":["Change communications","Employee engagement campaigns","Leadership communications","Intranet & internal channels"],
+ "consultant-cx":["Customer experience strategy","Customer journey mapping","Sales effectiveness","Service design","Net Promoter & feedback programmes"],
+ "consultant-research":["Market research","Customer surveys","Feasibility studies","Opinion polling","Competitive intelligence"],
+ "consultant-proc":["Procurement strategy & policy","Supply chain optimisation","Logistics & distribution","Category management","Contract management"],
+ // ---- Consultant: strategy, operations, public sector
+ "consultant-strat":["Corporate strategy","Business planning","Growth & expansion strategy","Strategic reviews","Scenario planning & foresight","Business model innovation"],
+ "consultant-mgmt":["Operating model design","Cost optimisation","Performance management systems","Shared services"],
+ "consultant-pmo":["PMO set-up","Programme assurance","Agile transformation","Portfolio management","Project recovery"],
+ "consultant-dev":["Technical assistance","Programme design","Grant management","Donor compliance","Monitoring & evaluation"],
+ "consultant-policy":["Economic policy","Fiscal & budget advisory","Trade policy (AfCFTA)","Regulatory impact assessments"],
+ "consultant-psr":["Civil service reform","Revenue mobilisation","Public financial management","E-government","State & local government reform"],
+ "consultant-energy":["Power sector reform","Renewable energy projects","Oil & gas local content","Energy efficiency","Gas commercialisation"],
+ "consultant-health":["Health systems strengthening","Health insurance schemes","Hospital management","Health financing","Pharmaceutical supply chains"],
+ "consultant-edu":["School improvement","Higher education strategy","EdTech","Skills & TVET"],
+ "consultant-esg":["ESG strategy","Climate risk & TCFD","Carbon accounting","Sustainability reporting","Environmental & social impact assessments"],
+ // ---- Trainers
+ "trainer-lead":["First-time managers","Middle managers","Senior leadership","Women leaders","Leading hybrid teams"],
+ "trainer-comp":["AML/CFT","Data protection (NDPA/GDPR)","Anti-bribery","Health & safety compliance","Regulatory exams preparation"],
+ "trainer-ai":["AI tools for staff","Prompting & generative AI","Data literacy","Digital productivity","AI for managers"],
+ "trainer-sales":["Consultative selling","Key account management","Negotiation","Sales leadership"],
+ // ---- Facilitators
+ "facilitator-strat":["Board retreats","Strategy offsites","Vision & mission workshops","Scenario planning sessions"],
+ "facilitator-stake":["Public hearings","Community consultations","Validation workshops","Policy roundtables"],
+ // ---- Mentors
+ "mentor-founder":["Pre-seed founders","Women founders","Tech startups","Social enterprises","Scale-ups"],
+ "mentor-grad":["Graduate trainees","Career switchers","Students & interns","Diaspora returnees"],
+ // ---- Speakers
+ "speaker-future":["Future of work","AI and society","Futures & foresight","Africa 2030–2050","Digital trust"],
+ "speaker-lead":["Leadership in uncertainty","Culture & performance","Women in leadership","Leading change"],
+ "speaker-faith":["Faith & purpose","Marketplace ministry","Leadership in church","Youth & faith"],
+ "speaker-ent":["Starting up","Scaling a business","Funding & investors","Family business"],
+ // ---- MCs & hosts
+ "mc-conf":["Banking & finance conferences","Tech & innovation summits","Energy & oil and gas conferences","Health conferences","Government & policy summits","Faith conferences"],
+ "mc-awards":["Corporate awards","Industry awards","Media & entertainment awards","Charity galas"],
+ "mc-wed":["Traditional engagements","White weddings","Birthdays & anniversaries","Funerals & memorials"],
+ "mc-agm":["AGMs","Investor days","Town halls","Product briefings"],
+ "mc-pod":["Podcast hosting","Webinar moderation","Live-stream hosting","Interview series"],
+ // ---- Coaching niches (coaches)
+ "exec":["CEO coaching","New-in-role executives","Board & chair coaching","Executive presence","Succession candidates","Founder-CEOs"],
+ "mgr":["First-time managers","Middle managers","Team coaching","Hybrid team leaders","High-potential programmes"],
+ "career":["Graduates","Mid-career change","Returners","Redundancy & outplacement","Interview & CV"],
+ "global":["Relocation to the UK","Relocation to Canada","Diaspora returnees","Expatriate assignments"],
+ "sales":["Sales leaders","Key account managers","Business development","Negotiation"],
+ "money":["Financial behaviour","Wealth mindset","Debt & budgeting","Retirement readiness"],
+ "sme":["Early-stage founders","Growth-stage SMEs","Women entrepreneurs","Family-owned SMEs"],
+ "faith":["Pastors & ministry leaders","Church teams","Marketplace believers","Ministry succession"],
+ "youth":["Secondary students","University students","Young professionals","Youth leaders"],
+ "ai":["AI readiness for leaders","Future-of-work careers","Digital confidence","Tech leaders"],
+ "gov":["Permanent secretaries & directors","Political leaders","Public servants","Local government leaders"],
+ "family":["Next-generation successors","Founders handing over","Family councils","Family offices"],
+ "women":["Women executives","Women on boards","Women in tech","Return-to-work mothers"],
+ "coach":["Coach supervision","Mentor coaching for credentials","Coach business development","Coaching academies"],
+ "well":["Burnout recovery (non-clinical)","Resilience","Work-life integration","Performance & energy"],
+ "green":["Energy transition leaders","Sustainability teams","Climate-tech founders"],
+ "creative":["Creators & influencers","Film & music professionals","Fashion & design","Creative business owners"]
+};
+if(!S.fsub||typeof S.fsub!=="object")S.fsub={};
+const NICHE_LEARNED={list:{},loaded:false};
+function nicheLearnLoad(){if(NICHE_LEARNED.loaded)return;NICHE_LEARNED.loaded=true;
+ fetch("/api/niches").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.learned){NICHE_LEARNED.list=j.learned;if(typeof render==="function")render();}}).catch(()=>{});}
+// The focus being worked on now: the role's chosen focus, or, for coaches, the Events niche.
+function focusActive(){const f=typeof focusCur==="function"?focusCur():null;if(f)return f;
+ if(typeof focusRole==="function"&&focusRole()==="coach"){const id=(S.ev||{}).niche;const n=NICHES.find(x=>x.id===id);return n?{id:n.id,n:n.n,m:n.id,kw:n.n}:null;}return null;}
+function subFor(fid){return (S.fsub||{})[fid]||"";}
+function subList(fid){const base=SUBS[fid]||[],L=(NICHE_LEARNED.list[fid]||[]).map(x=>x[0]).filter(x=>!base.includes(x));return {base,learned:L};}
+// The full label used by every page and every AI brief: "Focus · Sub-niche"
+function focusFull(f){if(!f)return"";const s=subFor(f.id);return s?(/^Something else/.test(f.n)?s:`${f.n} · ${s}`):f.n;}
+function subSet(fid,v){v=String(v||"").replace(/[<>{}"]/g,"").replace(/\s+/g," ").trim().slice(0,60);S.fsub[fid]=v;save();
+ const {base,learned}=subList(fid);
+ if(v&&!base.includes(v)){fetch("/api/niches",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({role:focusRole(),focus:fid,sub:v})}).catch(()=>{});
+  if(!learned.includes(v)){(NICHE_LEARNED.list[fid]=NICHE_LEARNED.list[fid]||[]).push([v,1]);}}
+ render();}
+// The sub-niche field: pick from the list or type your own. One shared choice per focus, used on every page.
+function subField(){nicheLearnLoad();const f=focusActive();if(!f)return"";const {base,learned}=subList(f.id),cur=subFor(f.id),dl="subs-"+f.id.replace(/[^a-z0-9-]/g,"");
+ return `<label>Sub-niche <span class="small" style="font-weight:400;text-transform:none;letter-spacing:0">(optional · pick or type your own)</span><input list="${dl}" value="${esc(cur)}" placeholder="${base.length?"e.g. "+esc(base[0]):"Type your sub-niche"}" onchange="subSet('${f.id}',this.value)"><datalist id="${dl}">${base.map(x=>`<option value="${esc(x)}">`).join("")}${learned.map(x=>`<option value="${esc(x)}" label="Added by members">`).join("")}</datalist></label>`;}
 
 // ---- DeoCoach 250: the optimal city set ----
 // 56 founding cities + 194 added Dec 2026. Each city carries profession focus flags:
@@ -2393,7 +2530,7 @@ V.events=()=>{const n=evNiche(),w=S.ev.win,nn=nicheById(n),home=evHome();evIntel
  return `<div class="card"><div class="kicker">FUTURES & OPPORTUNITIES · EVENTS, HAPPENINGS & TRENDS</div><h1>Events & Happenings Radar</h1>
  <p class="lead1">Where decision-makers will gather, what is about to shift, and which rooms you — as a <b>${esc(nn.n)}</b> coach — should be standing in. Every event is real and dated from public sources; always confirm on the organiser's page before you travel.</p>
  <p class="small" style="margin:1rem 0 0"><b>Viewing as:</b></p>${roleChips()}
- <div class="grid g3" style="margin-top:.8rem"><label>${focusLabel()}<select onchange="focusPick(this.value,'ev.niche')">${focusOptions(n)}</select></label>
+ <div class="grid g3" style="margin-top:.8rem"><label>${focusLabel()}<select onchange="focusPick(this.value,'ev.niche')">${focusOptions(n)}</select></label>${subField()}
  <label>Focus city<select onchange="S.ev.city=this.value;save();render()">${cityOpts}</select></label>
  <label>Your stage presence<select onchange="S.ev.voice=this.value;save();render()">${Object.entries(EV_VOICE).map(([k,v])=>`<option value="${k}" ${S.ev.voice===k?"selected":""}>${v}</option>`).join("")}</select></label>
  <label>Look ahead<div class="seg">${[[3,"3 months"],[6,"6 months"],[12,"12 months"],[18,"18 months"],[24,"2 years"],[36,"3 years"]].map(([m,t])=>`<button class="${w===m?"on":""}" onclick="S.ev.win=${m};save();render()">${t}</button>`).join("")}</div></label></div>
@@ -2552,6 +2689,28 @@ const ORGS=[
  {id:"wabc",glob:1,pro:["coach","consultant"],org:"WABC — Worldwide Association of Business Coaches",ctry:"Global",city:"",conf:"Webinars and accreditation",m:[],last:"Check WABC's calendar",ok:"c",tier:1,ni:["exec","sme","sales"],why:"Business-coaching accreditation that corporate buyers recognise.",entry:"Member · accreditation"},
  {id:"mentorus",glob:1,pro:["mentor"],org:"MENTOR — National Mentoring Partnership (US)",ctry:"United States",city:"",conf:"National Mentoring Summit",m:[1],last:"Usually January — check",ok:"c",tier:2,ni:["youth","career"],why:"The mentoring movement's programme leaders and funders.",entry:"Delegate · presenter"},
  {id:"ima",glob:1,pro:["mentor","coach"],org:"International Mentoring Association",ctry:"Global",city:"",conf:"Mentoring conferences and webinars",m:[],last:"Check IMA's calendar",ok:"c",tier:1,ni:["youth","career","mgr"],why:"Mentoring programme design, evaluation and certification.",entry:"Member · presenter"},
+ // — Added Dec 2026: accounting, tax, audit, insurance, HR reward, communications, governance and other specialist bodies (timing to confirm with each body)
+ {id:"cima",org:"CIMA — Chartered Institute of Management Accountants (part of AICPA & CIMA)",ctry:"Nigeria · UK",city:"lagos",conf:"CIMA Nigeria & UK member events, business leadership forums",m:[6,10],last:"Annual programme; confirm this year's dates with the body",ok:"c",tier:2,kind:"inst",ni:["money","exec","sme"],fo:["consultant-acct","consultant-value","consultant-fin","consultant-treas","consultant-strat","trainer-fin"],why:"Management accountants and finance business partners: buyers of performance, costing, FP&A and finance transformation work.",entry:"Member (ACMA/CGMA) · CPD speaker · sponsor"},
+ {id:"acca",org:"ACCA — Association of Chartered Certified Accountants (Nigeria & UK)",ctry:"Nigeria · UK",city:"lagos",conf:"ACCA Nigeria members' conference, public-sector finance and CFO forums",m:[5,11],last:"Annual programme; confirm this year's dates with the body",ok:"c",tier:2,kind:"inst",ni:["money","sme","gov"],fo:["consultant-acct","consultant-audit","consultant-iaudit","consultant-fin","consultant-book","trainer-fin"],why:"Large accounting membership across practice, industry and public sector; strong for IFRS, audit and SME finance work.",entry:"Member (FCCA/ACCA) · CPD speaker · approved employer partner"},
+ {id:"citn",org:"CITN — Chartered Institute of Taxation of Nigeria",ctry:"Nigeria",city:"abuja",conf:"CITN Annual Tax Conference",m:[9,10],last:"Annual programme; confirm this year's dates with the body",ok:"c",tier:2,kind:"inst",ni:["money","sme","gov"],fo:["consultant-tax","consultant-fin","consultant-acct","consultant-policy"],why:"Tax practitioners, revenue authorities and corporate tax teams, now busy with Nigeria's tax reform.",entry:"Associate member · conference speaker · sponsor"},
+ {id:"iia",org:"IIA Nigeria — Institute of Internal Auditors",ctry:"Nigeria",city:"lagos",conf:"IIA Nigeria Annual National Conference",m:[7,8],last:"Annual programme; confirm this year's dates with the body",ok:"c",tier:2,kind:"inst",ni:["exec","money","gov"],fo:["consultant-iaudit","consultant-grc","consultant-audit","consultant-forensic","consultant-board"],why:"Chief audit executives and audit committees: buyers of internal audit outsourcing, assurance and governance reviews.",entry:"Member (CIA track) · speaker · sponsor"},
+ {id:"isacalag",org:"ISACA Lagos Chapter",ctry:"Nigeria",city:"lagos",conf:"ISACA Lagos annual conference",m:[6,9],last:"Annual programme; confirm this year's dates with the body",ok:"c",tier:1,kind:"inst",ni:["ai","exec","gov"],fo:["consultant-cyber","consultant-grc","consultant-dp","consultant-it","consultant-iaudit","consultant-aigov","trainer-cyber"],why:"IT audit, cybersecurity, risk and data protection leaders in Nigeria's banks and corporates.",entry:"Member (CISA/CISM/CRISC) · speaker · volunteer"},
+ {id:"pmilag",org:"PMI Nigeria Chapters (Lagos and Abuja)",ctry:"Nigeria",city:"lagos",conf:"PMI Nigeria chapter conferences and PMDay",m:[11],last:"Annual programme; confirm this year's dates with the body",ok:"c",tier:1,kind:"inst",ni:["mgr","exec","gov"],fo:["consultant-pmo","consultant-ba","trainer-pm"],why:"Project and programme managers; PMO, delivery and certification-training buyers.",entry:"Member (PMP/PgMP) · speaker · REP training partner"},
+ {id:"ciin",org:"CIIN — Chartered Insurance Institute of Nigeria",ctry:"Nigeria",city:"lagos",conf:"CIIN Insurance Professionals' Forum and annual events",m:[6,11],last:"Annual programme; confirm this year's dates with the body",ok:"c",tier:2,kind:"inst",ni:["money","exec"],fo:["consultant-ins","consultant-insbrok","consultant-claims","consultant-actu","consultant-insreg","consultant-pens"],why:"Insurance professionals and executives: buyers of insurance strategy, actuarial, claims and recapitalisation advisory.",entry:"Associate member · speaker · CPD partner"},
+ {id:"cii",org:"CII — Chartered Insurance Institute (UK)",ctry:"United Kingdom",city:"london",conf:"CII conferences and local institute events",m:[3,10],last:"Annual programme; confirm this year's dates with the body",ok:"c",tier:2,kind:"inst",ni:["money","exec"],fo:["consultant-ins","consultant-insbrok","consultant-claims","consultant-insreg"],why:"The UK insurance and financial planning profession; strong for insurance and pensions advisers.",entry:"Member (ACII/FCII) · speaker"},
+ {id:"pencom",org:"PenOp — Pension Fund Operators Association of Nigeria",ctry:"Nigeria",city:"lagos",conf:"Pension industry summits and capacity-building programmes",m:[5,10],last:"Annual programme; confirm this year's dates with the body",ok:"c",tier:1,kind:"assoc",ni:["money","mgr"],fo:["consultant-pens","consultant-actu","consultant-learn","trainer-comp"],why:"Pension fund administrators and custodians: capacity building, compliance and investment advisory buyers.",entry:"Partner · trainer · speaker"},
+ {id:"cipd",org:"CIPD — Chartered Institute of Personnel and Development (UK)",ctry:"United Kingdom",city:"london",conf:"CIPD Festival of Work and Annual Conference",m:[6,11],last:"Annual programme; confirm this year's dates with the body",ok:"c",tier:3,kind:"inst",ni:["mgr","career","well"],fo:["consultant-hr","consultant-reward","consultant-od","consultant-wellb","consultant-search","consultant-learn"],why:"The UK HR profession: reward, OD, L&D and wellbeing buyers and partners.",entry:"Member (Chartered MCIPD) · speaker · exhibitor"},
+ {id:"worldatwork",org:"Reward & Benefits Association / WorldatWork networks",ctry:"Global",city:"london",conf:"Reward and benefits conferences",m:[3,10],last:"Annual programme; confirm this year's dates with the body",ok:"c",tier:1,kind:"assoc",ni:["mgr","money"],fo:["consultant-reward","consultant-hr"],why:"Compensation and benefits specialists: pay structures, job evaluation and benefits design work.",entry:"Member · certification (CCP/GRP) · speaker"},
+ {id:"nipr",org:"NIPR — Nigerian Institute of Public Relations",ctry:"Nigeria",city:"abuja",conf:"NIPR Annual Conference",m:[9,11],last:"Annual programme; confirm this year's dates with the body",ok:"c",tier:2,kind:"inst",ni:["sales","gov","creative"],fo:["consultant-mkt","consultant-pr","consultant-pa","consultant-icomms"],why:"PR, corporate affairs and government communications leaders.",entry:"Member · conference speaker · sponsor"},
+ {id:"cipr",org:"CIPR — Chartered Institute of Public Relations (UK)",ctry:"United Kingdom",city:"london",conf:"CIPR conferences and Excellence Awards",m:[3,11],last:"Annual programme; confirm this year's dates with the body",ok:"c",tier:2,kind:"inst",ni:["sales","creative"],fo:["consultant-pr","consultant-mkt","consultant-icomms","mc-awards"],why:"The UK PR profession: crisis, reputation and internal communications.",entry:"Member (Chartered PR Practitioner) · speaker"},
+ {id:"apcon",org:"APCON / Advertisers Association of Nigeria (ADVAN)",ctry:"Nigeria",city:"lagos",conf:"ADVAN marketing and advertising events",m:[3,11],last:"Annual programme; confirm this year's dates with the body",ok:"c",tier:1,kind:"assoc",ni:["sales","creative"],fo:["consultant-mkt","consultant-cx","consultant-research","mc-launch","mc-awards"],why:"Brand owners and marketers: brand, research and launch-event buyers.",entry:"Partner · speaker · event host"},
+ {id:"icsan",org:"ICSAN — Institute of Chartered Secretaries and Administrators of Nigeria",ctry:"Nigeria",city:"lagos",conf:"ICSAN Annual Conference",m:[10,11],last:"Annual programme; confirm this year's dates with the body",ok:"c",tier:2,kind:"inst",ni:["exec","gov"],fo:["consultant-cosec","consultant-board","consultant-legal","consultant-ir","mc-agm"],why:"Company secretaries and governance officers: board evaluation, governance and AGM buyers.",entry:"Associate member · speaker"},
+ {id:"ciarb",org:"CIArb Nigeria Branch — Chartered Institute of Arbitrators",ctry:"Nigeria",city:"lagos",conf:"CIArb Nigeria annual conference",m:[5,11],last:"Annual programme; confirm this year's dates with the body",ok:"c",tier:1,kind:"inst",ni:["exec","gov"],fo:["consultant-legal","consultant-restr"],why:"Arbitrators, lawyers and dispute professionals.",entry:"Member (ACIArb) · speaker"},
+ {id:"cipsn",org:"CIPSMN — Chartered Institute of Purchasing and Supply Management of Nigeria",ctry:"Nigeria",city:"lagos",conf:"CIPSMN annual conference",m:[6,10],last:"Annual programme; confirm this year's dates with the body",ok:"c",tier:1,kind:"inst",ni:["sme","gov"],fo:["consultant-proc","trainer-comp"],why:"Procurement officers: the people who run tenders and evaluate bids.",entry:"Member · speaker · trainer"},
+ {id:"nim",org:"NIM — Nigerian Institute of Management (Chartered)",ctry:"Nigeria",city:"lagos",conf:"NIM Annual Management Conference",m:[9,11],last:"Annual programme; confirm this year's dates with the body",ok:"c",tier:2,kind:"inst",ni:["mgr","exec","gov"],fo:["consultant-mgmt","consultant-strat","consultant-od","trainer-lead","facilitator-plan"],why:"Managers across sectors; management training and consulting buyers.",entry:"Member · speaker · training partner"},
+ {id:"nsas",org:"Nigerian Actuarial Society",ctry:"Nigeria",city:"lagos",conf:"Nigerian Actuarial Society annual conference",m:[9,11],last:"Annual programme; confirm this year's dates with the body",ok:"c",tier:1,kind:"inst",ni:["money"],fo:["consultant-actu","consultant-pens","consultant-ins"],why:"Actuaries in insurance, pensions and banking.",entry:"Member · speaker"},
+ {id:"cibn",org:"CIBN — Chartered Institute of Bankers of Nigeria",ctry:"Nigeria",city:"lagos",conf:"Annual Banking & Finance Conference and Bankers' Dinner",m:[9,11],last:"Annual programme; confirm this year's dates with the body",ok:"c",tier:3,kind:"inst",ni:["money","exec","mgr"],fo:["consultant-fin","consultant-grc","consultant-fintech","trainer-aml","mc-conf","mc-awards","speaker-strat"],why:"Nigeria's banking profession: banks' leadership, risk and learning buyers.",entry:"Member · speaker · MC · sponsor"},
+ {id:"aaapm",org:"Association of Professional Speakers, MCs & Event Hosts networks (Nigeria & UK)",ctry:"Nigeria · UK",city:"lagos",conf:"Speaker showcases and event-industry meetups",m:[3,9],last:"Annual programme; confirm this year's dates with the body",ok:"c",tier:1,kind:"assoc",ni:["sales","creative"],fo:["speaker-lead","speaker-future","mc-conf","mc-awards","mc-wed","mc-pod"],why:"Peers, bureaus and event planners who pass on bookings.",entry:"Member · showcase speaker"},
 ];
 const _g=1;
 function bodPros(o){if(o.pro)return o.pro;const r=[];if(o.ni.includes("coach"))r.push("coach","mentor");if(/ATD|CIPD|SHRM|personnel|human resource|HR |training|learning/i.test(o.org+" "+o.conf)&&!/deep learning|machine learning/i.test(o.org+" "+o.conf))r.push("trainer","facilitator","consultant");if(/speaker|presenter|panellist|panelist/i.test(o.entry))r.push("speaker");if(/PMI|management|directors/i.test(o.org))r.push("consultant");return r;}
@@ -2568,11 +2727,11 @@ function bodRoleFor(o){const v=S.ev.voice||"local";if(o.tier===3&&v!=="expert")r
 const BOD_REL={exec:["mgr","gov","family","ai"],mgr:["exec","career","women","well"],gov:["exec","ai","green"],ai:["exec","mgr","gov","sme"],sme:["sales","money","family","creative"],sales:["sme","money"],money:["sme","sales","family"],career:["youth","mgr","global"],global:["career"],women:["mgr","exec"],coach:["exec","mgr","well"],well:["mgr","coach"],family:["exec","sme","money"],green:["gov","exec"],faith:["family","youth"],youth:["career","faith"],creative:["sme"]};
 const BOD_IND=[["fin",/bank|financ|afrexim|capital|invest|ican|anan|icpak|account/i],["ins",/insur|pension|aio\b/i],["energy",/energy|oil|gas|power|nog\b/i],["mining",/mining|indaba/i],["tech",/tech|gitex|digital|isaca|deep learning|ai\b/i],["pub",/public|government|municipal|union|aapam|administration|economic summit|nesg/i],["dev",/development|afreximbank|food systems|resource mobilisation|ngo/i],["legal",/bar association|law society|legal|nba\b/i],["faith",/church|rccg|assemblies|chapel|ministry/i],["creative",/fashion|loeries|creative|canex|film/i],["agri",/food|agri/i],["realestate",/real estate|construction|engineer/i],["fmcg",/manufactur|chamber of commerce|lcci|kepsa|private sector/i]];
 function bodInds(o){const t=o.org+" "+o.conf+" "+o.why;return BOD_IND.filter(([,r])=>r.test(t)).map(([k])=>k);}
-function bodKind(o){const t=o.org+" "+o.conf;if(/bar association|law society|\bnba\b|\blsk\b|\bgba\b/i.test(t))return"bar";if(/rccg|assemblies|chapel|church/i.test(t))return"faith";if(/chartered|institute|ican|anan|icpak|cipm|cihrm|ihrm|\bipm\b|\bnse\b|society of engineers|isaca|\bpmi\b|icf/i.test(t))return"inst";if(/indaba|gitex|summit|week|forum|conference|festival|loeries|canex/i.test(t)&&!/association|chamber|group|women in management/i.test(t))return"conf";return"assoc";}
+function bodKind(o){if(o.kind)return o.kind;const t=o.org+" "+o.conf;if(/bar association|law society|\bnba\b|\blsk\b|\bgba\b/i.test(t))return"bar";if(/rccg|assemblies|chapel|church/i.test(t))return"faith";if(/chartered|institute|ican|anan|icpak|cipm|cihrm|ihrm|\bipm\b|\bnse\b|society of engineers|isaca|\bpmi\b|icf/i.test(t))return"inst";if(/indaba|gitex|summit|week|forum|conference|festival|loeries|canex/i.test(t)&&!/association|chamber|group|women in management/i.test(t))return"conf";return"assoc";}
 const BOD_TIER={inst:"Associate or graduate member now; work towards full, Chartered or Fellow status within two years",assoc:"Individual member now (corporate member if you run a firm); join one committee or working group",conf:"No membership: delegate first, then speaker or panellist, then partner or sponsor",bar:"Not open to non-lawyers: approach as a speaker, partner or sponsor of a section or forum",faith:"Through ministry relationships: partner programmes, leadership training and invitations from leaders"};
 function bodRank(o,n){const sel=(S.ind&&S.ind.sel)||[],home=typeof evHome==="function"?evHome():null,c=cityById(o.city);
  let s=o.ni[0]===n?40:o.ni.includes(n)?32:(BOD_REL[n]||[]).some(k=>o.ni.includes(k))?14:0;
- if(bodProFit(o))s+=16;const iv=bodInds(o).filter(k=>sel.includes(k)).length;s+=Math.min(12,iv*6);s+=o.tier*5;
+ if(bodProFit(o))s+=16;{const fc=typeof focusCur==="function"?focusCur():null;if(fc&&o.fo&&o.fo.includes(fc.id))s+=34;}const iv=bodInds(o).filter(k=>sel.includes(k)).length;s+=Math.min(12,iv*6);s+=o.tier*5;
  if(home&&c)s+=home.id===c.id?9:home.c===c.c?6:2;else if(/pan-african|global/i.test(o.ctry)||o.glob)s+=3;if(o.ok==="v")s+=4;
  const rel=Math.max(5,Math.min(97,Math.round(s)));const v=S.ev.voice||"local";
  const acc={inst:.9,assoc:.85,conf:.6,bar:.45,faith:.55}[bodKind(o)]*(o.tier===3?(v==="expert"?.95:v==="new"?.6:.8):o.tier===2?(v==="new"?.8:.95):1);
@@ -2596,7 +2755,7 @@ V.bodies=()=>{evIntelLoad("");const n=evNiche(),nn=nicheById(n),rg=S.ev.breg||""
  return `<div class="card"><div class="kicker">FUTURES & OPPORTUNITIES · PROFESSIONAL BODIES</div><h1>Professional Bodies Map</h1>
  <p class="lead1">${ORGS.filter(o=>!o.glob).length} professional bodies across Africa and ${ORGS.filter(o=>o.glob).length} global ones, mapped to niches and ranked for you by relevance, likelihood of paid work and gestation period. Your buyers are members of these bodies: join two or three, serve on a committee, and speak where your clients gather. Timing marked <b>Verified</b> comes from the latest published edition; <b>Check timing</b> means the usual month from past practice — confirm with the body.</p>
  <p class="small" style="margin:1rem 0 0"><b>Viewing as:</b></p>${roleChips()}
- <div class="grid g3" style="margin-top:.8rem"><label>${focusLabel()}<select onchange="focusPick(this.value,'ev.niche')">${focusOptions(n)}</select></label>
+ <div class="grid g3" style="margin-top:.8rem"><label>${focusLabel()}<select onchange="focusPick(this.value,'ev.niche')">${focusOptions(n)}</select></label>${subField()}
  <label>Scope<div class="seg">${[["all","Africa + Global"],["africa","Africa"],["global","Global"]].map(([k,v])=>`<button class="${sc===k?"on":""}" onclick="S.ev.bscope='${k}';S.ev.breg='';save();render()">${v}</button>`).join("")}</div></label>
  <label>Country<select onchange="S.ev.breg=this.value;save();render()"><option value="">${sc==="africa"?"All of Africa":"All countries"}</option>${ctrs.map(c=>`<option ${c===rg?"selected":""}>${esc(c)}</option>`).join("")}</select></label>
  <label>City<select onchange="S.ev.bcity=this.value;save();render()"><option value="">All cities</option>${bcities.map(c=>`<option value="${c.id}" ${c.id===bc?"selected":""}>${esc(c.n)}</option>`).join("")}</select></label>
@@ -3332,7 +3491,7 @@ async function stgRadar(){STG.radar=null;STG.msg="Sweeping DeoCoach intelligence
  STG.msg=`Updated ${new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})} · ${STG.radar.length} opportunities${S.stg.talks.length?"":" · add your talks for sharper scores"}`;render();}
 async function stgScout(){const c=STG.sc;if(!c.city){STG.smsg="Add a city.";return render();}STG.scout=null;STG.smsg="The scout is searching the web (up to a minute)…";render();
  const theme=c.theme||(S.stg.talks[0]?S.stg.talks[0].t:"leadership and the future");
- try{const r=await fetch("/api/events",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({city:c.city,country:c.country,niche:`${theme} (looking for keynote speakers, panellists and podcast guests)`,pro:"speaker",months:9})});const j=await r.json();
+ try{const r=await fetch("/api/events",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({city:c.city,country:c.country,niche:`${(typeof focusActive==="function"&&focusActive()?focusFull(focusActive())+"; ":"")+theme} (looking for keynote speakers, panellists and podcast guests)`,pro:"speaker",months:9})});const j=await r.json();
   if(!r.ok){STG.smsg=r.status===429?"The scout is busy: try again shortly.":"The scout could not be reached.";}else{STG.scout=(j.events||[]).map((e,i)=>stgScore({id:"sc"+Date.now()+i,kind:"scout",src:"AI scout (web)",title:e.name,city:c.city,country:c.country,start:e.start,url:e.url,audience:e.audience,why:e.why})).sort((a,b)=>b.fit-a.fit);STG.smsg=STG.scout.length?"":"Nothing reliable found. Try a wider theme.";}}
  catch(e){STG.smsg="The scout could not be reached.";}render();}
 function stgAdd(o){if(!o)return;if(S.stg.pipe.some(c=>c.o.id===o.id))return;S.stg.pipe.unshift({o,st:"Spotted",n:"",u:Date.now()});save();toast("Added to your pipeline");render();}
@@ -3439,7 +3598,7 @@ function spoShown(list){const q=stgNorm(SPO.q).trim(),soon=Date.now()+30*864e5;
 function spoCard(o){const h=o.how&&spoHowName(o.how),h2=o.own&&o.how!=="own"?spoHowName("own"):"";return stgCard(o).replace('<b>',`${h?`<span class="pill" style="margin-right:6px">${esc(h)}</span>`:""}${h2?`<span class="pill" style="margin-right:6px">${esc(h2)}</span>`:""}<b>`);}
 async function spoScout(cid){const c=spoCity(cid);if(!c)return;SPO.scout[cid]=null;SPO.smsg[cid]="The scout is searching the web for "+c.n+" (up to a minute)…";render();
  const theme=S.stg.talks.length?S.stg.talks.slice(0,4).map(t=>t.t).join("; "):"leadership, the future, AI, careers, money and faith";
- try{const r=await fetch("/api/events",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({city:c.n,country:c.c,niche:`${SPO_SCOUT[SPO.pro]||SPO_SCOUT.speaker}, on: ${theme}`,pro:SPO.pro,months:12})});const j=await r.json();
+ try{const r=await fetch("/api/events",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({city:c.n,country:c.c,niche:`${SPO_SCOUT[SPO.pro]||SPO_SCOUT.speaker}, on: ${(typeof focusActive==="function"&&focusActive()?focusFull(focusActive())+"; ":"")+theme}`,pro:SPO.pro,months:12})});const j=await r.json();
   if(!r.ok){SPO.smsg[cid]=r.status===429?"The scout is busy: try again shortly.":"The scout could not be reached.";SPO.scout[cid]=[];}
   else{const ev=(j.events||[]).filter(e=>e&&e.name);SPO.scout[cid]=ev.map((e,i)=>stgScore({id:"ss"+cid+Date.now()+i,kind:"scout",src:"Live AI scout",title:e.name,city:c.n,cid,country:c.c,start:e.start,url:e.url,audience:e.audience,why:(spoSpeaking()?"speaker ":"")+(e.why||""),how:SPO.pro==="mc"?"mc":spoSpeaking()?"invite":"attend",org:e.venue||""})).sort((a,b)=>b.fit-a.fit);
    SPO.smsg[cid]=ev.length?`${ev.length} found and added to the shared engine for ${c.n}.`:"Nothing reliable found this time.";
@@ -3803,6 +3962,8 @@ V.industry=()=>{const sel=S.ind.sel,n=evNiche(),nn=nicheById(n);const all=indAll
  if(sel.length&&typeof evIntelLoad==="function")evIntelLoad("");
  return `<div class="card"><div class="kicker">FUTURES & OPPORTUNITIES · INDUSTRY INTELLIGENCE</div><h1>Industry Intelligence</h1>
  <p class="lead1">Choose the industries your clients come from. DeoCoach then tracks where their power brokers gather — across Africa and the world — what is happening in those industries now, and learns from every choice you make which rooms are right for you. Ask the Prep Copilot anything to get ready.</p>
+ <p class="small" style="margin:.6rem 0 0"><b>Viewing as:</b></p>${roleChips()}
+ <div class="grid g3" style="margin:.8rem 0 1rem"><label>${focusLabel()}<select onchange="focusPick(this.value,'ev.niche')">${focusOptions(n)}</select></label>${subField()}</div>
  <div class="indchips">${INDUSTRIES.map(([k,v])=>`<button class="${sel.includes(k)?"on":""}" onclick="S.ind.sel=S.ind.sel.includes('${k}')?S.ind.sel.filter(x=>x!=='${k}'):[...S.ind.sel,'${k}'];save();render()">${esc(v)}</button>`).join("")}</div>
  <div class="flex" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm ${S.ev.notif?"":"ghost"}" onclick="evNotifyOn()">${S.ev.notif?"🔔 Alerts on":"🔔 Turn on alerts"}</button><a class="btn sm ghost" href="#events">✷ Events Radar</a><a class="btn sm ghost" href="#bodies">⌘ Professional Bodies</a><a class="btn sm ghost" href="#bizdev">⟁ Budget & Pipeline</a></div></div>
  ${!sel.length?`<div class="card"><p>Pick one or more industries above to begin.</p></div>`:`
@@ -4073,27 +4234,63 @@ async function buyTracked(){const cid=buyCityId(S.buy.place),ind=S.buy.ind||"",k
 function buyTrackedHTML(){const T=BUY.tracked;if(!T||T.loading)return"";const it=T.items||[];const tag=(x,p)=>((x.niches||[]).find(n=>String(n).startsWith(p))||"").slice(p.length);
  return `<div class="card" data-keep><h2>Spenders the engine keeps finding${S.buy.place?" · "+esc(S.buy.place):""}</h2><p class="small">A sweep runs every three hours, one industry in one city at a time, re-finding who spends on consulting, coaching, training, facilitation, mentoring, speakers and event hosts. Each re-sighting raises an organisation's rank, so this list keeps growing and re-ranking.${T.engine&&T.engine.task?` Last sweep: <b>${esc(T.engine.task)}</b>.`:""}</p>
  ${it.length?`<div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">${it.slice(0,24).map(x=>`<div class="card" style="margin:0;padding:10px"><div class="flex" style="justify-content:space-between;gap:8px"><b>${esc(x.name)}</b><span class="pill">Tier ${esc(tag(x,"tier:")||"?")}</span></div><div class="small muted">${esc(x.venue||"")}${(x.niches||[]).includes("emerging")?" · emerging":""} · seen ${x.seen||1}×</div>${x.audience?`<div class="small" style="margin-top:4px">${esc(x.audience)}</div>`:""}</div>`).join("")}</div>`:`<p class="small muted">${T.off?"The tracked list appears when DeoCoach runs on its own site.":"Nothing tracked here yet: the sweep reaches this industry and city in rotation. Run a map above to see it now."}</p>`}</div>`;}
-async function buyRun(){const f=k=>(document.getElementById(k)||{}).value||"";{const v=f("buyn"),fo=typeof focusById==="function"?focusById(v):null;if(fo){S.focus[focusRole()]=fo.id;S.buy.niche=fo.m;S.buy.focus=fo.n;}else{S.buy.niche=v;S.buy.focus="";}}S.buy.ind=f("buyi");S.buy.place=f("buyp").trim();S.buy.code=f("buyc").trim();save();
+async function buyRun(){const f=k=>(document.getElementById(k)||{}).value||"";{const v=f("buyn"),fo=typeof focusById==="function"?focusById(v):null;if(fo){S.focus[focusRole()]=fo.id;S.buy.niche=fo.m;}else{S.buy.niche=v;if(S.ev)S.ev.niche=v;}S.buy.focus=(nicheById(S.buy.niche)||{}).n||"";}S.buy.ind=f("buyi");S.buy.place=f("buyp").trim();S.buy.code=f("buyc").trim();save();
  if(!S.buy.place){BUY.msg="Add a city or country.";return render();}
  BUY.busy=true;BUY.msg="Mapping the buyers in "+S.buy.place+"… this searches the web and takes up to a minute.";render();
  const prof=typeof coachSummary==="function"?coachSummary():((S.profile||{}).name||"");
  try{const r=await fetch("/api/buyers",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({niche:S.buy.focus||(nicheById(S.buy.niche)||{}).n||S.buy.niche,industry:(typeof IND_N!=="undefined"&&IND_N[S.buy.ind])||S.buy.ind,place:S.buy.place,pro:(typeof PRO==="function"?PRO().n:"consultant"),role:(typeof PRO==="function"?PRO().k:"consultant"),profile:prof,code:S.buy.code})});const j=await r.json().catch(()=>({}));
   BUY.tkey="";if(!r.ok){BUY.msg=r.status===429?"You've run several maps this hour. Please try again shortly.":(j.error||"Couldn't build the map just now.");}else{j.role=focusRole();S.buy.res=j;BUY.msg="";save();}}
  catch(e){BUY.msg="Buyer Intelligence switches on when DeoCoach runs on its own site.";}BUY.busy=false;render();}
+// Pyramid: five tiers, lit by how many organisations the current map found in each
+function buyPyramid(R){const T=["Anchor","Major","Mid-market","Small & growing","Bottom of the pyramid"],c=[0,0,0,0,0];
+ if(R)(R.tiers||[]).forEach((t,i)=>{const k=Math.max(0,Math.min(4,(t.tier||i+1)-1));c[k]+=(t.orgs||[]).length;});
+ return `<div class="bi-pyr" aria-label="Five spender tiers">${T.map((l,i)=>`<div class="bi-tier t${i+1}${c[i]?" lit":""}" style="width:${38+i*15.5}%"><span>Tier ${i+1}</span><b>${esc(l)}</b>${c[i]?`<em>${c[i]}</em>`:""}</div>`).join("")}</div>`;}
+const BUY_CSS=`<style>
+.bi-hero{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:center}
+@media(max-width:860px){.bi-hero{grid-template-columns:1fr}}
+.bi-pyr{display:flex;flex-direction:column;align-items:center;gap:5px}
+.bi-tier{display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:rgba(var(--acc),.05);font-size:.78rem;color:var(--mute);transition:.3s}
+.bi-tier span{font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.bi-tier b{font-weight:600;color:var(--ink)}
+.bi-tier.lit{background:linear-gradient(90deg,rgba(var(--acc),.22),rgba(var(--acc2),.32));border-color:var(--gold2)}
+.bi-tier em{font-style:normal;font-weight:700;color:var(--gold2);margin-left:2px}
+.bi-steps{display:grid;gap:14px;margin-top:1.2rem}
+.bi-step{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}
+.bi-num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.85rem;color:var(--bg);background:var(--gold2)}
+.bi-lab{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:.35rem 0 .45rem}
+.bi-run{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--line)}
+.bi-run .btn{font-size:1.02rem;padding:.8rem 1.5rem}
+.bi-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:1rem}
+.bi-stat{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2)}
+.bi-stat b{display:block;font-size:1.5rem;color:var(--gold2);line-height:1.1}
+.bi-stat span{font-size:.74rem;color:var(--mute)}
+.bi-th{display:flex;align-items:center;gap:10px;margin:1.6rem 0 .7rem}
+.bi-badge{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;padding:4px 10px;border-radius:999px;color:var(--bg);background:var(--gold2)}
+.bi-th.t2 .bi-badge{opacity:.88}.bi-th.t3 .bi-badge{opacity:.76}.bi-th.t4 .bi-badge{opacity:.64}.bi-th.t5 .bi-badge{opacity:.52}
+.bi-th h2{margin:0;font-size:1.25rem}
+.bi-load{display:grid;gap:8px;margin-top:1rem}
+.bi-load i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,rgba(var(--acc),.08),rgba(var(--acc),.24),rgba(var(--acc),.08));background-size:200% 100%;animation:biShim 1.4s linear infinite}
+@keyframes biShim{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.bi-load i{animation:none}}
+</style>`;
 V.buyers=()=>{setTimeout(buyTracked,0);const R=S.buy.res&&(S.buy.res.role||"coach")===focusRole()?S.buy.res:null,full=R&&R.full,inds=typeof INDUSTRIES!=="undefined"?INDUSTRIES:[];const n=S.buy.niche||(typeof evNiche==="function"?evNiche():"exec");
  const T=["Anchor spenders","Major spenders","Mid-market","Small and growing","Bottom of the pyramid"];
- return `<div class="card"><div class="kicker">FUTURES & OPPORTUNITIES · BUYER INTELLIGENCE · FIRM AND GOLD CARD</div><h1>Buyer Intelligence</h1>
- <p class="lead1">Who pays for ${esc(PRO().act)}, in tiers from the biggest to the bottom of the pyramid; who is emerging; who won the last contracts; how each one buys; who decides, by role; the EOIs and tenders likely to come; the partners and communities that open doors; and how you rank against the opportunity. Built from live web sources and the seismic and happenstance signals behind the Events Radar.</p>
- <p class="small" style="margin:.8rem 0 0"><b>Viewing as:</b> choose your role. Each role has its own focus list and its own kind of buyer.</p>${roleChips()}
- <div class="grid g3" style="margin-top:1rem"><label>${focusLabel()}<select id="buyn" onchange="focusPick(this.value,'buy.niche')">${focusOptions(n)}</select></label>
- <label>Industry<select id="buyi" onchange="S.buy.ind=this.value;save()">${inds.map(([k,v])=>`<option value="${k}" ${k===S.buy.ind?"selected":""}>${esc(v)}</option>`).join("")}</select></label>
- <label>City or country<input id="buyp" oninput="S.buy.place=this.value" value="${esc(S.buy.place||"")}" placeholder="e.g. Lagos, Nigeria"></label>
- <label>Member access code<input id="buyc" oninput="S.buy.code=this.value" value="${esc(S.buy.code||"")}" placeholder="Firm and Gold Card members"></label></div>
- <div class="flex" style="gap:10px;flex-wrap:wrap;margin-top:1rem;align-items:center"><button class="btn" ${BUY.busy?"disabled":""} onclick="buyRun()">${BUY.busy?"Mapping…":"Map the buyers ▸"}</button><a class="btn sm ghost" href="#member">Firm and Gold Card plans ▸</a><a class="btn sm ghost" href="#events">Events Radar ▸</a><a class="btn sm ghost" href="#bodies">Bodies Map ▸</a></div>
- ${BUY.msg?`<p class="small" style="margin-top:.6rem">${esc(BUY.msg)}</p>`:""}
- <p class="small muted" style="margin-top:.6rem">Decision-makers are shown by role. Use the LinkedIn buttons to see the real people yourself. Spend bands, willingness to buy and fit are DeoCoach estimates from public signals, not guarantees.</p></div>
- ${R?`<div data-keep><div class="card"><div class="kicker">${esc(R.niche)} · ${esc(R.industry)} · ${esc(R.place)}${full?"":" · PREVIEW"}</div><p style="margin:.4rem 0 0">${esc(R.summary||"")}</p></div>
- ${R.tiers.map((t,i)=>`<h2 class="sech">Tier ${t.tier||i+1} · ${esc(t.label||T[i]||"")}</h2><div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">${t.orgs.map(g=>buyOrg(g,full)).join("")}</div>`).join("")}
+ const orgN=R?(R.tiers||[]).reduce((a,t)=>a+(t.orgs||[]).length,0):0;
+ return `${BUY_CSS}<div class="card"><div class="kicker">FUTURES & OPPORTUNITIES · BUYER INTELLIGENCE · FIRM AND GOLD CARD</div>
+ <div class="bi-hero"><div><h1 style="margin-bottom:.4rem">Buyer Intelligence</h1>
+ <p class="lead1">Who pays for ${esc(PRO().act)}, from the anchor spenders down to the bottom of the pyramid. See who is emerging, who won the last contracts, how each buyer decides, the tenders likely to come, and how you rank. Rankings refresh with every sweep.</p></div>
+ ${buyPyramid(R)}</div>
+ <div class="bi-steps">
+ <div class="bi-step"><div class="bi-num">1</div><div><div class="bi-lab">Your role</div>${roleChips()}</div></div>
+ <div class="bi-step"><div class="bi-num">2</div><div><div class="bi-lab">Your focus</div><div class="grid g2"><label>${focusLabel()}<select id="buyn" onchange="focusPick(this.value,'buy.niche')">${focusOptions(n)}</select></label>${subField()}</div></div></div>
+ <div class="bi-step"><div class="bi-num">3</div><div><div class="bi-lab">Where to look</div><div class="grid g2"><label>Industry<select id="buyi" onchange="S.buy.ind=this.value;save()">${inds.map(([k,v])=>`<option value="${k}" ${k===S.buy.ind?"selected":""}>${esc(v)}</option>`).join("")}</select></label>
+ <label>City or country<input id="buyp" oninput="S.buy.place=this.value" value="${esc(S.buy.place||"")}" placeholder="e.g. Lagos, Nigeria"></label></div></div></div>
+ <div class="bi-step"><div class="bi-num">4</div><div><div class="bi-lab">Member access <span style="text-transform:none;letter-spacing:0">(Firm and Gold Card; leave blank for a free preview)</span></div><label style="max-width:420px">Access code<input id="buyc" oninput="S.buy.code=this.value" value="${esc(S.buy.code||"")}" placeholder="Your member code"></label></div></div></div>
+ <div class="bi-run"><button class="btn" ${BUY.busy?"disabled":""} onclick="buyRun()">${BUY.busy?"Mapping the buyers…":"Map the buyers ▸"}</button><a class="btn sm ghost" href="#member">Firm and Gold Card ▸</a><a class="btn sm ghost" href="#events">Events Radar ▸</a><a class="btn sm ghost" href="#bodies">Bodies Map ▸</a></div>
+ ${BUY.busy?`<div class="bi-load" aria-live="polite"><p class="small" style="margin:0">Searching annual reports, budgets, procurement notices and the news for ${esc(S.buy.place||"your market")}. This takes up to a minute.</p><i style="width:92%"></i><i style="width:78%"></i><i style="width:64%"></i></div>`:BUY.msg?`<p class="small" style="margin-top:.6rem">${esc(BUY.msg)}</p>`:""}
+ <p class="small muted" style="margin-top:.8rem">Decision-makers are shown by role; use the LinkedIn buttons to see the real people yourself. Spend bands, willingness to buy and fit are DeoCoach estimates from public signals, not guarantees.</p></div>
+ ${R?`<div data-keep><div class="card"><div class="kicker">${esc(R.niche)} · ${esc(R.industry)} · ${esc(R.place)}${full?"":" · PREVIEW"}</div><h2 style="margin:.3rem 0 .2rem">The buyer map</h2><p style="margin:.4rem 0 0">${esc(R.summary||"")}</p><div class="bi-stats"><div class="bi-stat"><b>${orgN}</b><span>organisations shown</span></div>${!full&&R.locked?`<div class="bi-stat"><b>${R.locked.tiers||0}</b><span>more in the full map</span></div>`:""}<div class="bi-stat"><b>${full?(R.tenders||[]).length:(R.locked&&R.locked.tenders)||"·"}</b><span>projected EOIs and tenders</span></div><div class="bi-stat"><b>${full?(R.awards||[]).length:(R.locked&&R.locked.awards)||"·"}</b><span>recent contract winners</span></div>${full&&R.fit!=null?`<div class="bi-stat"><b>${R.fit}</b><span>your fit score /100</span></div>`:""}</div></div>
+ ${R.tiers.map((t,i)=>`<div class="bi-th t${t.tier||i+1}"><span class="bi-badge">Tier ${t.tier||i+1}</span><h2>${esc(t.label||T[i]||"")}</h2></div><div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">${t.orgs.map(g=>buyOrg(g,full)).join("")}</div>`).join("")}
  ${!full?`<div class="card" style="border-color:var(--gold2)"><h2 style="margin-top:0">The full map is for Firm and Gold Card members</h2><p>Unlock ${R.locked?`<b>${R.locked.tiers}</b> more organisations across all five tiers, `:""}how each buys, who decides and where the final say sits, willingness-to-buy rankings, ${R.locked&&R.locked.tenders?`<b>${R.locked.tenders}</b> projected EOIs and tenders, `:"projected EOIs and tenders, "}${R.locked&&R.locked.awards?`<b>${R.locked.awards}</b> recent contract winners, `:"recent contract winners, "}partners and communities, and your SWOT and fit rank.</p><div class="flex" style="gap:10px;flex-wrap:wrap"><a class="btn" href="#member">See Firm and Gold Card ▸</a></div></div>`:`
  ${R.emerging.length?`<div class="card"><h2>Emerging spenders</h2>${R.emerging.map(e=>`<div class="hap"><b>${esc(e.name)}</b><p class="small">${esc(e.why)}</p>${buySocial(e.name,R.place)}</div>`).join("")}</div>`:""}
  ${R.tenders.length?`<div class="card"><h2>EOIs, tenders and bids likely to come</h2>${R.tenders.map(e=>`<div class="hap"><div class="flex" style="justify-content:space-between;gap:8px"><b>${esc(e.title)}</b><span class="pill">${esc(e.expected)}</span></div><p class="small">${esc(e.buyer)} · <span class="muted">Basis: ${esc(e.basis)}</span>${e.url?` · <a target="_blank" rel="noopener" href="${esc(e.url)}">Source ↗</a>`:""}</p></div>`).join("")}<p class="small muted">Projections, not published notices. Set alerts on the <a href="#opps">Opportunity Desk</a> to catch them when they appear.</p></div>`:""}
@@ -4105,8 +4302,8 @@ V.buyers=()=>{setTimeout(buyTracked,0);const R=S.buy.res&&(S.buy.res.role||"coac
  ${R.first_moves.length?`<h3>Your next 30 days</h3><ol class="small">${R.first_moves.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:""}<p class="small muted">The SWOT uses your DeoCoach profile. Fill in My profile for a sharper read.</p></div>`:""}`}
  ${(R.sources||[]).length?`<details class="card"><summary><b>Sources (${R.sources.length})</b></summary>${R.sources.map(s=>`<p class="small"><a target="_blank" rel="noopener" href="${esc(s.url)}">${esc(s.title||s.url)} ↗</a></p>`).join("")}</details>`:""}</div>`:""}
  ${buyTrackedHTML()}
- <div class="card"><h2>Best-in-class buyer platforms to use alongside</h2><p class="small">Outside services that aggregate potential buyers, contacts and tenders. Some are paid. DeoCoach tells you who to look for; these help you reach them.</p>
- <div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">${BUY_PLATFORMS.map(([n,w,u])=>`<a class="card" target="_blank" rel="noopener" href="${u}" style="margin:0;padding:12px;text-decoration:none"><b>${esc(n)} ↗</b><div class="small muted">${esc(w)}</div></a>`).join("")}</div></div>`;};
+ <details class="card"><summary><b>Best-in-class buyer platforms to use alongside</b> <span class="small muted">(12)</span></summary><p class="small">Outside services that aggregate potential buyers, contacts and tenders. Some are paid. DeoCoach tells you who to look for; these help you reach them.</p>
+ <div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">${BUY_PLATFORMS.map(([n,w,u])=>`<a class="card" target="_blank" rel="noopener" href="${u}" style="margin:0;padding:12px;text-decoration:none"><b>${esc(n)} ↗</b><div class="small muted">${esc(w)}</div></a>`).join("")}</div></details>`;};
 AFTER.buyers=()=>{};
 
 // ===== v0.7 Look & feel: cinematic opening, presenter mode, share cards, install, textile layer, phone-first, city colour, motion, welcome =====

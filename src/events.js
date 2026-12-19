@@ -128,7 +128,7 @@ V.events=()=>{const n=evNiche(),w=S.ev.win,nn=nicheById(n),home=evHome();evIntel
  return `<div class="card"><div class="kicker">FUTURES & OPPORTUNITIES · EVENTS, HAPPENINGS & TRENDS</div><h1>Events & Happenings Radar</h1>
  <p class="lead1">Where decision-makers will gather, what is about to shift, and which rooms you — as a <b>${esc(nn.n)}</b> coach — should be standing in. Every event is real and dated from public sources; always confirm on the organiser's page before you travel.</p>
  <p class="small" style="margin:1rem 0 0"><b>Viewing as:</b></p>${roleChips()}
- <div class="grid g3" style="margin-top:.8rem"><label>${focusLabel()}<select onchange="focusPick(this.value,'ev.niche')">${focusOptions(n)}</select></label>
+ <div class="grid g3" style="margin-top:.8rem"><label>${focusLabel()}<select onchange="focusPick(this.value,'ev.niche')">${focusOptions(n)}</select></label>${subField()}
  <label>Focus city<select onchange="S.ev.city=this.value;save();render()">${cityOpts}</select></label>
  <label>Your stage presence<select onchange="S.ev.voice=this.value;save();render()">${Object.entries(EV_VOICE).map(([k,v])=>`<option value="${k}" ${S.ev.voice===k?"selected":""}>${v}</option>`).join("")}</select></label>
  <label>Look ahead<div class="seg">${[[3,"3 months"],[6,"6 months"],[12,"12 months"],[18,"18 months"],[24,"2 years"],[36,"3 years"]].map(([m,t])=>`<button class="${w===m?"on":""}" onclick="S.ev.win=${m};save();render()">${t}</button>`).join("")}</div></label></div>

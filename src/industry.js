@@ -78,6 +78,8 @@ V.industry=()=>{const sel=S.ind.sel,n=evNiche(),nn=nicheById(n);const all=indAll
  if(sel.length&&typeof evIntelLoad==="function")evIntelLoad("");
  return `<div class="card"><div class="kicker">FUTURES & OPPORTUNITIES · INDUSTRY INTELLIGENCE</div><h1>Industry Intelligence</h1>
  <p class="lead1">Choose the industries your clients come from. DeoCoach then tracks where their power brokers gather — across Africa and the world — what is happening in those industries now, and learns from every choice you make which rooms are right for you. Ask the Prep Copilot anything to get ready.</p>
+ <p class="small" style="margin:.6rem 0 0"><b>Viewing as:</b></p>${roleChips()}
+ <div class="grid g3" style="margin:.8rem 0 1rem"><label>${focusLabel()}<select onchange="focusPick(this.value,'ev.niche')">${focusOptions(n)}</select></label>${subField()}</div>
  <div class="indchips">${INDUSTRIES.map(([k,v])=>`<button class="${sel.includes(k)?"on":""}" onclick="S.ind.sel=S.ind.sel.includes('${k}')?S.ind.sel.filter(x=>x!=='${k}'):[...S.ind.sel,'${k}'];save();render()">${esc(v)}</button>`).join("")}</div>
  <div class="flex" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm ${S.ev.notif?"":"ghost"}" onclick="evNotifyOn()">${S.ev.notif?"🔔 Alerts on":"🔔 Turn on alerts"}</button><a class="btn sm ghost" href="#events">✷ Events Radar</a><a class="btn sm ghost" href="#bodies">⌘ Professional Bodies</a><a class="btn sm ghost" href="#bizdev">⟁ Budget & Pipeline</a></div></div>
  ${!sel.length?`<div class="card"><p>Pick one or more industries above to begin.</p></div>`:`
