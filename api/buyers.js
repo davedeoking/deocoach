@@ -19,8 +19,11 @@ module.exports = async (req, res) => {
   const b = (typeof req.body === "string" ? (() => { try { return JSON.parse(req.body); } catch (e) { return {}; } })() : req.body) || {};
   const codes = String(process.env.BUYER_ACCESS_CODES || "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
   const code = clean(b.code, 80).toLowerCase(); const owner = process.env.CRON_SECRET && code && code === String(process.env.CRON_SECRET).toLowerCase();
-  const full = !!(code && (owner || codes.includes(code)));
-  const ip = (req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "anon", now = Date.now(), limit = full ? 20 : 4;
+  // Seminar code: opens the full map for everyone at the 22 Dec seminar, from 6pm UK on 22 Dec until midnight UK on 23 Dec only.
+  const EVENT = { code: "seminar22", from: Date.parse("2026-12-22T18:00:00Z"), to: Date.parse("2026-12-24T00:00:00Z") };
+  const event = code === EVENT.code && Date.now() >= EVENT.from && Date.now() < EVENT.to;
+  const full = !!(code && (owner || codes.includes(code) || event));
+  const ip = (req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "anon", now = Date.now(), limit = event ? 3 : full ? 20 : 4;
   const h = (hits.get(ip + full) || []).filter((t) => now - t < 3600e3); if (h.length >= limit) return res.status(429).json({ error: "rate_limited" }); h.push(now); hits.set(ip + full, h);
   const niche = clean(b.niche, 80), ind = clean(b.industry, 80), place = clean(b.place, 80) || "Nigeria", pro = clean(b.pro, 30) || "consultant", role = clean(b.role, 20).toLowerCase() || "consultant";
   // Who the buyer is depends on the role: consultants and trainers sell to organisations; speakers and MCs are booked by organisers.
