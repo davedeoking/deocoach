@@ -502,6 +502,11 @@
       "source": "/buyer-intelligence",
       "destination": "/?from=2027#buyers",
       "permanent": false
+    },
+    {
+      "source": "/buyerintelligence",
+      "destination": "/?from=2027#buyers",
+      "permanent": false
     }
   ]
 }
